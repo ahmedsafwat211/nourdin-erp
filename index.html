@@ -62,10 +62,7 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>تحديث</span>
         </button>
-        <button id="btnOpenSqlModal" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i>
-          <span>إعداد Supabase (SQL)</span>
-        </button>
+
       </div>
     </div>
 
@@ -104,6 +101,10 @@
           <i data-lucide="wallet" class="w-4 h-4"></i>
           <span>الخزنة والتحصيلات</span>
         </button>
+        <button type="button" data-tab="admin" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-amber-300 hover:bg-slate-700 border border-amber-500/40 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>الإدارة</span>
+        </button>
       </div>
     </nav>
   </header>
@@ -129,7 +130,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">لوحة القيادة والرقابة اللحظية</h2>
-          <p class="text-xs sm:text-sm text-slate-500">متابعة المخزون، صافي الربح بعد المصروفات والعمولات، وتارجت السيلز</p>
+          <p class="text-xs sm:text-sm text-slate-500">متابعة المخزون، المبيعات، المصروفات، المديونيات، وتارجت السيلز</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="btnQuickSale" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-medium shadow-sm transition">
@@ -147,7 +148,7 @@
         </div>
       </div>
 
-      <!-- KPI Cards Row 1: Operations & Stock -->
+      <!-- KPI Cards Row 1: Operations & Stock (Employee Safe View) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
@@ -155,7 +156,7 @@
             <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
           </div>
           <div id="kpiOpeningStock" class="text-2xl font-bold text-slate-900">92 لوح</div>
-          <div class="text-xs text-slate-400 mt-1">فاتورة كيميت الأساسية 19372</div>
+          <div class="text-xs text-slate-400 mt-1">رصيد بداية المشروع</div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
@@ -173,30 +174,21 @@
             <i data-lucide="warehouse" class="w-4 h-4 text-amber-600"></i>
           </div>
           <div id="kpiRemainingStock" class="text-2xl font-bold text-amber-700">83 لوح</div>
-          <div class="text-xs text-slate-400 mt-1">الألواح المتاحة بالمستودع</div>
+          <div class="text-xs text-slate-400 mt-1">الألواح المتاحة للبيع الآن</div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
-            <span>قيمة المخزون (صافي التكلفة)</span>
-            <i data-lucide="banknote" class="w-4 h-4 text-blue-600"></i>
-          </div>
-          <div id="kpiInventoryValue" class="text-2xl font-bold text-slate-900">235,408.80 ج.م</div>
-          <div class="text-xs text-slate-400 mt-1">بعد خصم التوريد 12%</div>
-        </div>
-      </div>
-
-      <!-- KPI Cards Row 2: Financial Net Profit, Receivables & Sales Target -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
-            <span>إجمالي إيرادات المبيعات</span>
+            <span>إجمالي المبيعات</span>
             <i data-lucide="receipt" class="w-4 h-4 text-indigo-500"></i>
           </div>
           <div id="kpiRevenue" class="text-2xl font-bold text-slate-900">26,010.00 ج.م</div>
-          <div id="kpiGrossProfitSub" class="text-xs text-slate-500 mt-1">مجمل الربح: 3,121.20 ج.م (12.0%)</div>
+          <div class="text-xs text-slate-400 mt-1">إجمالي قيمة فواتير البيع</div>
         </div>
+      </div>
 
+      <!-- KPI Cards Row 2: Expenses, Receivables & Sales Target (No Profit/Cost) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-xl border border-rose-200 p-4 shadow-sm">
           <div class="flex items-center justify-between text-rose-700 text-xs mb-1 font-medium">
             <span>إجمالي المصروفات التشغيلية</span>
@@ -204,15 +196,6 @@
           </div>
           <div id="kpiTotalExpenses" class="text-2xl font-bold text-rose-700">0.00 ج.م</div>
           <div id="kpiExpensesSub" class="text-xs text-slate-500 mt-1">نقل، إيجار، ومصروفات تشغيل</div>
-        </div>
-
-        <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between text-emerald-800 text-xs mb-1 font-bold">
-            <span>صافي الربح النهائي (Net Profit)</span>
-            <i data-lucide="badge-dollar-sign" class="w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="kpiProfit" class="text-2xl font-bold text-emerald-700">3,121.20 ج.م</div>
-          <div id="kpiMarginSub" class="text-xs text-emerald-800 mt-1">صافي هامش الربح: 12.0% (بعد المصروفات)</div>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
@@ -245,7 +228,7 @@
           </div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">تحليل الأداء المالي (الإيرادات، التكلفة، المصروفات، وصافي الربح)</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">ملخص المبيعات والتحصيلات والمصروفات (ج.م)</h3>
           <div class="relative h-72">
             <canvas id="financialChart"></canvas>
           </div>
@@ -283,7 +266,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900">المخزن الافتتاحي والحالي</h2>
-          <p class="text-xs text-slate-500">متابعة الأرصدة اللحظية لألواح كيميت بانلز وتقييم المخزون بالتكلفة</p>
+          <p class="text-xs text-slate-500">متابعة الأرصدة اللحظية وأسعار البيع لألواح كيميت بانلز</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="btnOpenStockInModal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
@@ -324,8 +307,6 @@
                 <th class="px-3 py-3 text-center">حد الطلب</th>
                 <th class="px-3 py-3 text-center">الحالة</th>
                 <th class="px-3 py-3">سعر البيع</th>
-                <th class="px-3 py-3">صافي التكلفة</th>
-                <th class="px-3 py-3">قيمة المخزون</th>
                 <th class="px-3 py-3 text-center">إجراء</th>
               </tr>
             </thead>
@@ -377,8 +358,6 @@
                 <th class="px-3 py-3">الصنف</th>
                 <th class="px-3 py-3 text-center">الكمية</th>
                 <th class="px-3 py-3">إجمالي البيع</th>
-                <th class="px-3 py-3">إجمالي التكلفة</th>
-                <th class="px-3 py-3">مجمل الربح</th>
                 <th class="px-3 py-3">الدفع</th>
                 <th class="px-3 py-3 text-center">السداد</th>
                 <th class="px-3 py-3">المسؤول</th>
@@ -396,8 +375,8 @@
     <section id="tab-expenses" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">المصروفات التشغيلية وحساب صافي الربح</h2>
-          <p class="text-xs text-slate-500">تسجيل مصروفات النقل والتوريد (مثل نقل فواتير كيميت)، الإيجار، الرواتب، والمرافق لخصمها تلقائياً من الربح</p>
+          <h2 class="text-xl font-bold text-slate-900">المصروفات التشغيلية</h2>
+          <p class="text-xs text-slate-500">تسجيل مصروفات النقل والتوريد (مثل نقل فواتير كيميت)، الإيجار، الرواتب، والمرافق</p>
         </div>
         <button id="btnOpenNewExpenseModal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium shadow-sm transition">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -405,12 +384,8 @@
         </button>
       </div>
 
-      <!-- Profit Waterfall Summary Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs text-slate-500">مجمل ربح المبيعات (قبل المصروفات)</div>
-          <div id="expGrossProfit" class="text-xl font-bold text-slate-900 mt-1">3,121.20 ج.م</div>
-        </div>
+      <!-- Employee-Safe Expense Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl border border-rose-200 p-4 shadow-sm">
           <div class="text-xs text-rose-700 font-medium">إجمالي المصروفات التشغيلية</div>
           <div id="expTotalOut" class="text-xl font-bold text-rose-700 mt-1">0.00 ج.م</div>
@@ -420,11 +395,6 @@
           <div class="text-xs text-amber-800 font-medium">عمولات السيلز المستحقة</div>
           <div id="expCommissionsOut" class="text-xl font-bold text-amber-700 mt-1">0.00 ج.م</div>
           <div class="text-xs text-slate-500 mt-0.5">تُفعّل عند تحقيق التارجت</div>
-        </div>
-        <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-4 shadow-sm">
-          <div class="text-xs text-emerald-900 font-bold">صافي الربح النهائي (Net Profit)</div>
-          <div id="expNetProfit" class="text-xl font-bold text-emerald-700 mt-1">3,121.20 ج.م</div>
-          <div id="expNetMargin" class="text-xs text-emerald-800 mt-0.5">صافي الهامش: 12.0%</div>
         </div>
       </div>
 
@@ -603,6 +573,18 @@
         </button>
       </div>
 
+      <!-- One-Click Import Banner for KEMET Invoice #20240 (auto-hides once imported) -->
+      <div id="importInv20240Banner" class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="text-xs sm:text-sm text-emerald-950">
+          <strong class="block mb-0.5">فاتورة كيميت الجديدة جاهزة للإدخال التلقائي (#20240 — بتاريخ 14/12/2026):</strong>
+          <span>86 لوح (23 صنف منها <strong>14 كود جديد</strong>) — الصافي <strong>223,000 ج.م</strong> + نقل <strong>3,200 ج.م</strong> = إجمالي رأس مال <strong>226,200 ج.م</strong>.</span>
+        </div>
+        <button id="btnImportInv20240" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+          <i data-lucide="package-check" class="w-4 h-4"></i>
+          <span>إدخال فاتورة #20240 والأكواد الجديدة للنظام</span>
+        </button>
+      </div>
+
       <!-- KEMET Bank Accounts Card -->
       <div class="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
@@ -775,9 +757,214 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== TAB 9: ADMIN PANEL (PIN PROTECTED) ==================== -->
+    <section id="tab-admin" class="tab-section hidden space-y-6">
+      <!-- Lock Screen -->
+      <div id="adminLockScreen" class="max-w-md mx-auto my-8 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div class="bg-slate-900 text-white px-6 py-5 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-amber-600/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-lg font-bold">خانة الإدارة — دخول محمي</h2>
+          <p class="text-xs text-slate-300 mt-1">أسعار الشراء، صافي الأرباح، تقييم المخزون، والربط الأونلاين (Supabase)</p>
+        </div>
+        <form id="adminUnlockForm" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">الرقم السري للإدارة (PIN)</label>
+            <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="أدخل الرقم السري..." required class="w-full px-4 py-2.5 text-center text-lg tracking-widest font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <p class="text-xs text-slate-400 mt-1.5 text-center">الرقم الافتراضي أول مرة: <strong class="font-mono text-slate-600">2026</strong> (يمكنك تغييره من الداخل)</p>
+          </div>
+          <div id="adminPinError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center font-medium">الرقم السري غير صحيح — حاول مرة أخرى</div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition">
+            فتح لوحة الإدارة
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Content -->
+      <div id="adminContent" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">لوحة الإدارة السرية — الأرباح والتكاليف والربط الأونلاين</h2>
+            <p class="text-xs text-slate-500">متابعة أسعار الشراء بعد الخصومات، هامش الربح الحقيقي، وصافي الربح النهائي وإعدادات الربط</p>
+          </div>
+          <button id="btnLockAdmin" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>قفل الإدارة (وضع الموظف)</span>
+          </button>
+        </div>
+
+        <!-- Admin Profit & Cost KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs text-slate-500">إجمالي إيرادات المبيعات</div>
+            <div id="adminKpiRev" class="text-2xl font-bold text-slate-900 mt-1">0.00 ج.م</div>
+            <div id="kpiGrossProfitSub" class="text-xs text-emerald-700 font-medium mt-1">مجمل الربح: 0.00 ج.م</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs text-slate-500">تكلفة البضاعة المباعة (COGS)</div>
+            <div id="adminKpiCogs" class="text-2xl font-bold text-slate-800 mt-1">0.00 ج.م</div>
+            <div class="text-xs text-slate-400 mt-1">محسوبة بمتوسط تكلفة الشراء الفعلي</div>
+          </div>
+          <div class="bg-white rounded-xl border border-blue-200 p-4 shadow-sm">
+            <div class="text-xs text-blue-800 font-medium">قيمة المخزون المتاح (صافي التكلفة)</div>
+            <div id="kpiInventoryValue" class="text-2xl font-bold text-blue-900 mt-1">0.00 ج.م</div>
+            <div class="text-xs text-slate-500 mt-1">تقييم البضاعة الموجودة بسعر الشراء</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs text-slate-500">مجمل الربح (قبل المصروفات)</div>
+            <div id="expGrossProfit" class="text-2xl font-bold text-slate-900 mt-1">0.00 ج.م</div>
+            <div class="text-xs text-slate-400 mt-1">الإيرادات − تكلفة البضاعة المباعة</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl border border-emerald-300 p-4 shadow-sm">
+            <div class="text-xs text-emerald-900 font-bold">صافي الربح النهائي (Net Profit)</div>
+            <div id="kpiProfit" class="text-2xl font-bold text-emerald-700 mt-1">0.00 ج.م</div>
+            <div id="kpiMarginSub" class="text-xs text-emerald-800 mt-1">صافي الهامش: 0.0%</div>
+            <span id="expNetProfit" class="hidden"></span>
+            <span id="expNetMargin" class="hidden"></span>
+          </div>
+          <div class="bg-amber-50 rounded-xl border border-amber-200 p-4 shadow-sm">
+            <div class="text-xs text-amber-900 font-bold">صافي المصروفات والعمولات المخصومة</div>
+            <div id="adminKpiExpComm" class="text-2xl font-bold text-rose-700 mt-1">0.00 ج.م</div>
+            <div class="text-xs text-slate-600 mt-1">مصروفات التشغيل + عمولات السيلز المستحقة</div>
+          </div>
+        </div>
+
+        <!-- Admin Online Connection & Supabase Control Card -->
+        <div class="bg-white rounded-xl border border-amber-300 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="cloud" class="w-4 h-4 text-amber-400"></i>
+              <h3 class="text-sm font-bold">الربط الأونلاين وتحديثات النظام (Supabase & GitHub)</h3>
+            </div>
+            <button id="btnOpenSqlModal" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>إعداد Supabase (SQL)</span>
+            </button>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+              <div class="text-slate-500 mb-1">رابط النظام الأونلاين (GitHub Pages)</div>
+              <div class="flex items-center justify-between gap-2">
+                <code class="font-mono text-slate-900 truncate" dir="ltr">https://ahmedsafwat211.github.io/nourdin-erp/</code>
+                <button type="button" data-copy-admin="https://ahmedsafwat211.github.io/nourdin-erp/" class="px-2 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium shrink-0">نسخ</button>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+              <div class="text-slate-500 mb-1">رابط Supabase Project URL</div>
+              <div class="flex items-center justify-between gap-2">
+                <code class="font-mono text-slate-900 truncate" dir="ltr">https://fryendobmdcktmxqelwg.supabase.co</code>
+                <button type="button" data-copy-admin="https://fryendobmdcktmxqelwg.supabase.co" class="px-2 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium shrink-0">نسخ</button>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+              <div class="text-slate-500 mb-1">مفتاح الربط (Publishable Key)</div>
+              <div class="flex items-center justify-between gap-2">
+                <code class="font-mono text-slate-900 truncate" dir="ltr">sb_publishable_avgGTHnFygy90nWxmT48oA_c8SfUzV3</code>
+                <button type="button" data-copy-admin="sb_publishable_avgGTHnFygy90nWxmT48oA_c8SfUzV3" class="px-2 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium shrink-0">نسخ</button>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <form id="changePinForm" class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-bold text-slate-700">تغيير الرقم السري للإدارة:</span>
+              <input id="newAdminPinInput" type="password" inputmode="numeric" minlength="4" placeholder="رقم سري جديد (4 أرقام+)" required class="px-3 py-1.5 border border-slate-300 rounded-lg font-mono w-44" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium">حفظ الرقم الجديد</button>
+            </form>
+            <a href="https://github.com/ahmedsafwat211/nourdin-erp" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-950 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>فتح ريبو GitHub لرفع التحديثات</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Admin Cost & Margin Table per SKU -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">جدول أسعار الشراء (التكلفة) وهامش الربح لكل صنف</h3>
+              <p class="text-xs text-slate-500">يتم تحديث متوسط التكلفة تلقائياً عند دخول فواتير بخصم أعلى، ويمكنك تعديل أي سعر يدوياً</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-900 text-white text-xs">
+                <tr>
+                  <th class="px-3 py-3">الكود</th>
+                  <th class="px-3 py-3">اسم الصنف</th>
+                  <th class="px-3 py-3 text-center">المتاح</th>
+                  <th class="px-3 py-3">سعر البيع</th>
+                  <th class="px-3 py-3">سعر الشراء (التكلفة)</th>
+                  <th class="px-3 py-3">الربح/لوح</th>
+                  <th class="px-3 py-3 text-center">الهامش %</th>
+                  <th class="px-3 py-3">قيمة المخزون بالتكلفة</th>
+                  <th class="px-3 py-3 text-center">تعديل السعر</th>
+                </tr>
+              </thead>
+              <tbody id="adminCostTableBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="adminCostTableFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Sales Profitability Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900">تحليل ربحية فواتير المبيعات (الإدارة فقط)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-900 text-white text-xs">
+                <tr>
+                  <th class="px-3 py-3">الفاتورة</th>
+                  <th class="px-3 py-3">العميل</th>
+                  <th class="px-3 py-3">الصنف</th>
+                  <th class="px-3 py-3 text-center">الكمية</th>
+                  <th class="px-3 py-3">إجمالي البيع</th>
+                  <th class="px-3 py-3">إجمالي التكلفة</th>
+                  <th class="px-3 py-3">الربح المحقق</th>
+                  <th class="px-3 py-3 text-center">الهامش %</th>
+                </tr>
+              </thead>
+              <tbody id="adminSalesProfitBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="adminSalesProfitFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Admin Edit SKU Prices -->
+  <div id="adminPriceModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">تعديل سعر البيع والتكلفة (الإدارة)</h3>
+        <button type="button" data-close-modal="adminPriceModal" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="adminPriceForm" class="p-5 space-y-4 text-sm">
+        <input id="editPriceSku" type="hidden" />
+        <div id="editPriceTitle" class="font-bold text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">سعر البيع للعميل (ج.م)</label>
+            <input id="editListPrice" type="number" step="0.01" min="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">سعر الشراء / التكلفة (ج.م)</label>
+            <input id="editNetCost" type="number" step="0.01" min="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close-modal="adminPriceModal" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium">حفظ الأسعار</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: Adjust / Reverse Stock -->
   <div id="adjustStockModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
@@ -1598,6 +1785,7 @@ NOTIFY pgrst, 'reload schema';`;
       renderCustomers();
       renderPurchases();
       renderCashbox();
+      renderAdminPanel();
       populateSelects();
       if (window.lucide) lucide.createIcons();
     }
@@ -1706,11 +1894,15 @@ NOTIFY pgrst, 'reload schema';`;
       charts.finance = new Chart(ctxFin, {
         type: 'bar',
         data: {
-          labels: ['إجمالي المبيعات', 'تكلفة البضاعة', 'المصروفات', 'صافي الربح النهائي'],
+          labels: ['إجمالي المبيعات', 'تحصيلات المبيعات', 'المصروفات التشغيلية'],
           datasets: [{
             label: 'القيمة (ج.م)',
-            data: [revenue, totalCost, totalExpenses, netProfit],
-            backgroundColor: ['#0284c7', '#64748b', '#e11d48', netProfit >= 0 ? '#10b981' : '#be123c'],
+            data: [
+              revenue,
+              state.cashbox.filter(c => String(c.tx_type || '').includes('تحصيل')).reduce((s, c) => s + (Number(c.amount_in) || 0), 0),
+              totalExpenses
+            ],
+            backgroundColor: ['#0284c7', '#10b981', '#e11d48'],
             borderRadius: 8
           }]
         },
@@ -1844,6 +2036,95 @@ NOTIFY pgrst, 'reload schema';`;
       </tr>`;
     }
 
+
+    // ==================== ADMIN PANEL (PIN PROTECTED) ====================
+    let isAdminUnlocked = false;
+    function getAdminPin() {
+      try { return localStorage.getItem('nourdin_admin_pin') || '2026'; } catch (e) { return '2026'; }
+    }
+
+    function renderAdminPanel() {
+      const revenue = state.sales.reduce((s, r) => s + (Number(r.qty) * Number(r.unit_price)), 0);
+      const totalCost = state.sales.reduce((s, r) => s + (Number(r.qty) * Number(r.unit_cost)), 0);
+      const grossProfit = revenue - totalCost;
+      const totalExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const comm = computeCommissions();
+      const netProfit = grossProfit - totalExp - comm.totalEarned;
+      const invValue = state.inventory.reduce((s, i) => s + (getCurrentStock(i) * (Number(i.net_cost) || 0)), 0);
+
+      const revEl = document.getElementById('adminKpiRev');
+      if (revEl) revEl.textContent = fmtMoney(revenue);
+      const cogsEl = document.getElementById('adminKpiCogs');
+      if (cogsEl) cogsEl.textContent = fmtMoney(totalCost);
+      const ecEl = document.getElementById('adminKpiExpComm');
+      if (ecEl) ecEl.textContent = fmtMoney(totalExp + comm.totalEarned);
+
+      // Admin SKU Cost & Margin Table
+      const costBody = document.getElementById('adminCostTableBody');
+      if (costBody) {
+        let sumVal = 0;
+        costBody.innerHTML = state.inventory.map(i => {
+          const cur = getCurrentStock(i);
+          const sp = Number(i.list_price) || 0;
+          const nc = Number(i.net_cost) || 0;
+          const unitProf = sp - nc;
+          const marginPct = sp > 0 ? (unitProf / sp) * 100 : 0;
+          const val = cur * nc;
+          sumVal += val;
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono font-bold text-slate-900">${i.sku}</td>
+            <td class="px-3 py-2.5 text-slate-700">${i.name}</td>
+            <td class="px-3 py-2.5 text-center font-bold">${cur}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${fmtMoney(sp)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap font-bold text-slate-800">${fmtMoney(nc)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap font-bold text-emerald-700">${fmtMoney(unitProf)}</td>
+            <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${marginPct.toFixed(1)}%</span></td>
+            <td class="px-3 py-2.5 whitespace-nowrap font-bold text-blue-900">${fmtMoney(val)}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" data-edit-price-sku="${i.sku}" class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">تعديل</button>
+            </td>
+          </tr>`;
+        }).join('');
+        document.getElementById('adminCostTableFoot').innerHTML = `<tr>
+          <td colspan="7" class="px-3 py-3">إجمالي تقييم المخزون بالتكلفة (${state.inventory.length} صنف)</td>
+          <td class="px-3 py-3 whitespace-nowrap text-blue-900">${fmtMoney(sumVal)}</td>
+          <td></td>
+        </tr>`;
+      }
+
+      // Admin Sales Profitability Table
+      const spBody = document.getElementById('adminSalesProfitBody');
+      if (spBody) {
+        let sRev = 0, sCost = 0, sProf = 0;
+        spBody.innerHTML = state.sales.map(s => {
+          const rev = Number(s.qty) * Number(s.unit_price);
+          const cost = Number(s.qty) * Number(s.unit_cost);
+          const prof = rev - cost;
+          const m = rev > 0 ? (prof / rev) * 100 : 0;
+          sRev += rev; sCost += cost; sProf += prof;
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-mono font-bold">#${s.invoice_no}</td>
+            <td class="px-3 py-2.5">${s.customer_name}</td>
+            <td class="px-3 py-2.5"><span class="font-mono font-bold text-amber-700">${s.sku}</span> — ${s.item_name}</td>
+            <td class="px-3 py-2.5 text-center font-bold">${s.qty}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${fmtMoney(rev)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap text-slate-600">${fmtMoney(cost)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap font-bold text-emerald-700">${fmtMoney(prof)}</td>
+            <td class="px-3 py-2.5 text-center font-bold text-emerald-800">${m.toFixed(1)}%</td>
+          </tr>`;
+        }).join('');
+        const totM = sRev > 0 ? (sProf / sRev) * 100 : 0;
+        document.getElementById('adminSalesProfitFoot').innerHTML = `<tr>
+          <td colspan="4" class="px-3 py-3">الإجمالي (${state.sales.length} بنود بيع)</td>
+          <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sRev)}</td>
+          <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sCost)}</td>
+          <td class="px-3 py-3 whitespace-nowrap text-emerald-700">${fmtMoney(sProf)}</td>
+          <td class="px-3 py-3 text-center text-emerald-800">${totM.toFixed(1)}%</td>
+        </tr>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderInventory() {
       const q = (document.getElementById('invSearchInput').value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('invStatusFilter').value;
@@ -1880,9 +2161,7 @@ NOTIFY pgrst, 'reload schema';`;
               ${isLow ? 'طلب توريد' : 'متاح'}
             </span>
           </td>
-          <td class="px-3 py-2.5 whitespace-nowrap">${fmtMoney(i.list_price)}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap text-slate-600">${fmtMoney(i.net_cost)}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap font-bold text-slate-900">${fmtMoney(val)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap font-bold text-slate-900">${fmtMoney(i.list_price)}</td>
           <td class="px-3 py-2.5 text-center">
             <button type="button" data-adjust-sku="${i.sku}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition" title="تعديل أو خصم الرصيد">
               <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
@@ -1899,8 +2178,6 @@ NOTIFY pgrst, 'reload schema';`;
         <td class="px-3 py-3 text-center">${sumOut}</td>
         <td class="px-3 py-3 text-center">${sumCur}</td>
         <td colspan="4"></td>
-        <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sumVal)}</td>
-        <td></td>
       </tr>`;
       if (window.lucide) lucide.createIcons();
     }
@@ -1934,8 +2211,6 @@ NOTIFY pgrst, 'reload schema';`;
           <td class="px-3 py-2.5 text-slate-700"><span class="font-mono font-bold text-amber-700">${s.sku}</span> — ${s.item_name}</td>
           <td class="px-3 py-2.5 text-center font-bold">${s.qty}</td>
           <td class="px-3 py-2.5 whitespace-nowrap font-bold text-slate-900">${fmtMoney(rev)}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap text-slate-500">${fmtMoney(cost)}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap font-bold text-emerald-700">${fmtMoney(prof)}</td>
           <td class="px-3 py-2.5 whitespace-nowrap">${s.payment_method}</td>
           <td class="px-3 py-2.5 text-center">
             <span class="px-2 py-0.5 rounded-full text-xs font-medium ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${s.payment_status}</span>
@@ -1963,8 +2238,6 @@ NOTIFY pgrst, 'reload schema';`;
         <td colspan="4" class="px-3 py-3">الإجمالي (${filtered.length} بنود)</td>
         <td class="px-3 py-3 text-center">${sumQty}</td>
         <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sumRev)}</td>
-        <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sumCost)}</td>
-        <td class="px-3 py-3 whitespace-nowrap text-emerald-700">${fmtMoney(sumProfit)}</td>
         <td colspan="4"></td>
       </tr>`;
       if (window.lucide) lucide.createIcons();
@@ -2047,6 +2320,12 @@ NOTIFY pgrst, 'reload schema';`;
         <td class="px-3 py-3 text-center">${sumBoards}</td>
         <td colspan="3"></td>
       </tr>`;
+      const inv20240Banner = document.getElementById('importInv20240Banner');
+      if (inv20240Banner) {
+        const has20240 = state.purchases.some(p => String(p.invoice_no) === '20240');
+        inv20240Banner.classList.toggle('hidden', has20240);
+      }
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderCashbox() {
@@ -2690,6 +2969,143 @@ NOTIFY pgrst, 'reload schema';`;
         document.getElementById('cashResp').value = 'الإدارة / المالك';
         openModal('cashModal');
       });
+      const INV_20240_ITEMS = [{"sku": "AQ-102", "kemet_code": "7", "name": "AQ-102 أكوا جلوس PETG أبيض سنجل لامنيشن 17مم 121*244", "qty": 3, "list_price": 3550, "net_cost": 3048.09}, {"sku": "AM-507", "kemet_code": "49", "name": "AM-507 رخامي مط PVC سنجل لامنيشن 121*244", "qty": 5, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AM-104", "kemet_code": "K-104", "name": "AM-104 أكوا جلوسي PVC رخامي 17مم 121*244", "qty": 3, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AW-739", "kemet_code": "K-739", "name": "AW-739 خشابي مط PVC سنجل لامنيشن 121*244", "qty": 3, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AM-208", "kemet_code": "K-208", "name": "AM-208 أكوا جلوسي PVC رخامي 17مم 121*244", "qty": 2, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AM-930", "kemet_code": "K-930", "name": "AM-930 رخامي مط PVC سنجل لامنيشن 121*244", "qty": 3, "list_price": 3290, "net_cost": 2824.85}, {"sku": "UNI-4.5-JUMBO", "kemet_code": "K-45J", "name": "UNI-4.5-JUMBO (يوني بورد) فوم بورد 4.5 مم", "qty": 15, "list_price": 830, "net_cost": 712.65}, {"sku": "AW-707", "kemet_code": "53", "name": "AW-707 خشابي مط PVC سنجل لامنيشن 121*244", "qty": 3, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AW-705", "kemet_code": "51", "name": "AW-705 خشابي مط PVC سنجل لامنيشن 121*244", "qty": 2, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AW-710", "kemet_code": "142", "name": "AW-710 خشابي مط PVC سنجل لامنيشن 17مم", "qty": 2, "list_price": 3290, "net_cost": 2824.85}, {"sku": "AQ-206", "kemet_code": "11", "name": "AQ-206 أكوا جلوس PETG بيج غامق سنجل لامنيشن 17مم 121*244", "qty": 1, "list_price": 3550, "net_cost": 3048.09}, {"sku": "UNI-17-BLK", "kemet_code": "K-17B", "name": "UNI-17 (يوني بورد ساندوتش) أسود Black فوم بورد 17 مم", "qty": 10, "list_price": 2360, "net_cost": 2026.34}, {"sku": "UNI-17", "kemet_code": "59", "name": "UNI-17 (يوني بورد ساندوتش) فوم بورد 17 مم", "qty": 5, "list_price": 2260, "net_cost": 1940.47}, {"sku": "AQ-505", "kemet_code": "15", "name": "AQ-505 أكوا جلوس PETG رمادي غامق سنجل لامنيشن 17مم 121*244", "qty": 3, "list_price": 3550, "net_cost": 3048.09}, {"sku": "ST-505", "kemet_code": "16", "name": "ST-505 أكوا جلوس PETG رمادي سوفت تاتش سنجل لامنيشن 17مم 121*244", "qty": 3, "list_price": 3550, "net_cost": 3048.09}, {"sku": "D-8639", "kemet_code": "8639", "name": "D 8639 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8412", "kemet_code": "8412", "name": "D 8412 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8404", "kemet_code": "8404", "name": "D 8404 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8632", "kemet_code": "8632", "name": "D 8632 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8640", "kemet_code": "8640", "name": "D 8640 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8642", "kemet_code": "8642", "name": "D 8642 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8622", "kemet_code": "8622", "name": "D 8622 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 3, "list_price": 4400, "net_cost": 3777.91}, {"sku": "D-8431", "kemet_code": "8431", "name": "D 8431 فوم بورد HPL-ORCA دبل 17مم 122*244", "qty": 2, "list_price": 4400, "net_cost": 3777.91}];
+
+      document.getElementById('btnImportInv20240').addEventListener('click', async () => {
+        const btn = document.getElementById('btnImportInv20240');
+        if (state.purchases.some(p => String(p.invoice_no) === '20240')) {
+          showToast('فاتورة #20240 مسجلة بالفعل في النظام');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'جاري إدخال الـ 23 صنف وتحديث Supabase...';
+
+        const purchRow = {
+          purchase_date: '2026-12-14',
+          invoice_no: '20240',
+          supplier: 'كيميت بانلز',
+          gross_total: 259720,
+          discount_pct: 14.14,
+          net_total: 223000,
+          paid_amount: 223000,
+          boards_count: 86,
+          payment_method: 'تحويل بنكي',
+          notes: 'فاتورة توريد كيميت #20240 (البائع: ميشيل) — تمويل رأس مال + نقل 3,200 ج.م'
+        };
+
+        const capitalRow = {
+          tx_date: '2026-12-14',
+          tx_type: 'رأس مال / تمويل مشروع',
+          party_code: 'CAP-20240',
+          description: 'تمويل رأس مال المشروع — فاتورة كيميت 20240 (223,000) + نقل الألواح (3,200)',
+          amount_in: 226200,
+          amount_out: 0,
+          payment_method: 'تحويل بنكي',
+          responsible: 'الإدارة / المالك'
+        };
+
+        const purchCashRow = {
+          tx_date: '2026-12-14',
+          tx_type: 'سداد مشتريات',
+          party_code: 'SUP-001',
+          description: 'سداد فاتورة مشتريات كيميت بانلز رقم 20240',
+          amount_in: 0,
+          amount_out: 223000,
+          payment_method: 'تحويل بنكي',
+          responsible: 'الإدارة / المالك'
+        };
+
+        const shipExpRow = {
+          exp_date: '2026-12-14',
+          category: 'نقل وتوريد ألواح',
+          description: 'نقل ألواح فاتورة كيميت رقم 20240',
+          amount: 3200,
+          payment_method: 'نقدي',
+          related_invoice: '20240',
+          responsible: 'دمياطي'
+        };
+
+        const shipCashRow = {
+          tx_date: '2026-12-14',
+          tx_type: 'مصروف تشغيلي',
+          party_code: 'INV-20240',
+          description: 'نقل ألواح فاتورة كيميت رقم 20240',
+          amount_in: 0,
+          amount_out: 3200,
+          payment_method: 'نقدي',
+          responsible: 'دمياطي'
+        };
+
+        try {
+          if (isSupabaseLive) {
+            // 1. Update existing SKUs stock_in or insert new SKUs
+            for (const it of INV_20240_ITEMS) {
+              const existing = state.inventory.find(x => x.sku === it.sku);
+              if (existing) {
+                const curQty = Math.max(0, getCurrentStock(existing));
+                const oldCost = Number(existing.net_cost) || it.net_cost;
+                const weightedCost = Number((((curQty * oldCost) + (it.qty * it.net_cost)) / Math.max(1, curQty + it.qty)).toFixed(2));
+                const newIn = (Number(existing.stock_in) || 0) + it.qty;
+                await sbFetch(`erp_inventory?sku=eq.${encodeURIComponent(it.sku)}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ stock_in: newIn, net_cost: weightedCost })
+                });
+              } else {
+                await sbFetch('erp_inventory', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    kemet_code: it.kemet_code,
+                    sku: it.sku,
+                    name: it.name,
+                    opening_stock: 0,
+                    stock_in: it.qty,
+                    stock_out: 0,
+                    reorder_level: 2,
+                    list_price: it.list_price,
+                    net_cost: it.net_cost
+                  })
+                });
+              }
+            }
+            // 2. Insert Purchase, Capital, Outflows, and Shipping Expense
+            await sbFetch('erp_purchases', { method: 'POST', body: JSON.stringify(purchRow) });
+            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(capitalRow) });
+            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(purchCashRow) });
+            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(shipCashRow) });
+            if (isExpensesTableLive) {
+              await sbFetch('erp_expenses', { method: 'POST', body: JSON.stringify(shipExpRow) });
+            }
+            await syncFromSupabase();
+            showToast('تم إدخال فاتورة #20240 (86 لوح + 14 كود جديد + 226,200 رأس مال + 3,200 نقل) في Supabase بنجاح');
+          } else {
+            for (const it of INV_20240_ITEMS) {
+              const existing = state.inventory.find(x => x.sku === it.sku);
+              if (existing) {
+                existing.stock_in = (Number(existing.stock_in) || 0) + it.qty;
+              } else {
+                state.inventory.push({
+                  id: Date.now() + Math.floor(Math.random() * 10000),
+                  kemet_code: it.kemet_code, sku: it.sku, name: it.name,
+                  opening_stock: 0, stock_in: it.qty, stock_out: 0,
+                  reorder_level: 2, list_price: it.list_price, net_cost: it.net_cost
+                });
+              }
+            }
+            state.purchases.push({ id: Date.now(), ...purchRow });
+            state.cashbox.push({ id: Date.now() + 1, ...capitalRow });
+            state.cashbox.push({ id: Date.now() + 2, ...purchCashRow });
+            state.cashbox.push({ id: Date.now() + 3, ...shipCashRow });
+            state.expenses.unshift({ id: Date.now() + 4, ...shipExpRow });
+            renderAll();
+            showToast('تم إدخال فاتورة #20240 بالكامل (وضع المعاينة)');
+          }
+        } catch (err) {
+          showToast(`حدث خطأ أثناء الإدخال: ${err.message}`);
+          btn.disabled = false;
+          btn.textContent = 'إدخال فاتورة #20240 والأكواد الجديدة للنظام';
+        }
+      });
+
       document.getElementById('btnSeedFirstCapital').addEventListener('click', async () => {
         const capRow = {
           tx_date: '2026-01-01',
@@ -3059,6 +3475,87 @@ NOTIFY pgrst, 'reload schema';`;
       document.getElementById('customerForm').addEventListener('submit', handleNewCustomer);
       document.getElementById('purchaseForm').addEventListener('submit', handleNewPurchase);
       document.getElementById('cashForm').addEventListener('submit', handleNewCash);
+
+      // Admin PIN Unlock & Lock
+      document.getElementById('adminUnlockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('adminPinInput').value.trim();
+        const errEl = document.getElementById('adminPinError');
+        if (entered === getAdminPin()) {
+          isAdminUnlocked = true;
+          errEl.classList.add('hidden');
+          document.getElementById('adminPinInput').value = '';
+          document.getElementById('adminLockScreen').classList.add('hidden');
+          document.getElementById('adminContent').classList.remove('hidden');
+          renderAdminPanel();
+          showToast('مرحباً — تم فتح لوحة الإدارة');
+        } else {
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnLockAdmin').addEventListener('click', () => {
+        isAdminUnlocked = false;
+        document.getElementById('adminContent').classList.add('hidden');
+        document.getElementById('adminLockScreen').classList.remove('hidden');
+        showToast('تم قفل لوحة الإدارة');
+      });
+
+      document.getElementById('changePinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const np = document.getElementById('newAdminPinInput').value.trim();
+        if (np.length < 4) return;
+        try { localStorage.setItem('nourdin_admin_pin', np); } catch (err) {}
+        document.getElementById('newAdminPinInput').value = '';
+        showToast('تم تحديث الرقم السري للإدارة بنجاح');
+      });
+
+      document.getElementById('tab-admin').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-copy-admin]');
+        if (copyBtn) {
+          const val = copyBtn.dataset.copyAdmin;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => showToast('تم النسخ بنجاح')).catch(() => fallbackCopy(val));
+          } else {
+            fallbackCopy(val);
+          }
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-price-sku]');
+        if (editBtn) {
+          const item = state.inventory.find(i => i.sku === editBtn.dataset.editPriceSku);
+          if (!item) return;
+          document.getElementById('editPriceSku').value = item.sku;
+          document.getElementById('editPriceTitle').textContent = `${item.sku} — ${item.name}`;
+          document.getElementById('editListPrice').value = Number(item.list_price) || 0;
+          document.getElementById('editNetCost').value = Number(item.net_cost) || 0;
+          openModal('adminPriceModal');
+        }
+      });
+
+      document.getElementById('adminPriceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sku = document.getElementById('editPriceSku').value;
+        const list_price = Number(document.getElementById('editListPrice').value) || 0;
+        const net_cost = Number(document.getElementById('editNetCost').value) || 0;
+        const item = state.inventory.find(i => i.sku === sku);
+        if (!item) return;
+        try {
+          if (isSupabaseLive) {
+            await sbFetch(`erp_inventory?sku=eq.${encodeURIComponent(sku)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ list_price, net_cost })
+            });
+          }
+          item.list_price = list_price;
+          item.net_cost = net_cost;
+          closeModal('adminPriceModal');
+          renderAll();
+          showToast(`تم تحديث سعر البيع والتكلفة للصنف ${sku}`);
+        } catch (err) {
+          showToast(`تعذر حفظ الأسعار: ${err.message}`);
+        }
+      });
 
       // Initial render + Supabase sync
       renderAll();
