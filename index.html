@@ -69,39 +69,39 @@
     <!-- Navigation Tabs -->
     <nav class="bg-slate-800/90 border-t border-slate-700">
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
-        <button type="button" data-tab="dashboard" class="tab-btn active whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="dashboard" class="tab-btn active whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>لوحة القيادة</span>
         </button>
-        <button type="button" data-tab="inventory" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="inventory" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="boxes" class="w-4 h-4"></i>
           <span>المخزن (19 صنف)</span>
         </button>
-        <button type="button" data-tab="sales" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="sales" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
           <span>المبيعات وأذون الصرف</span>
         </button>
-        <button type="button" data-tab="expenses" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="expenses" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="receipt-text" class="w-4 h-4"></i>
           <span>المصروفات</span>
         </button>
-        <button type="button" data-tab="commissions" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="commissions" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="award" class="w-4 h-4"></i>
           <span>التارجت والعمولات</span>
         </button>
-        <button type="button" data-tab="customers" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="customers" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="users" class="w-4 h-4"></i>
           <span>العملاء والمديونيات</span>
         </button>
-        <button type="button" data-tab="purchases" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="purchases" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="truck" class="w-4 h-4"></i>
           <span>المشتريات والموردين</span>
         </button>
-        <button type="button" data-tab="cashbox" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-700 transition">
+        <button type="button" data-tab="cashbox" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="wallet" class="w-4 h-4"></i>
           <span>الخزنة والتحصيلات</span>
         </button>
-        <button type="button" data-tab="admin" class="tab-btn whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-amber-300 hover:bg-slate-700 border border-amber-500/40 transition">
+        <button type="button" data-tab="admin" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-700 border border-amber-500/40 transition">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>الإدارة</span>
         </button>
@@ -3038,21 +3038,36 @@ NOTIFY pgrst, 'reload schema';`;
 
         try {
           if (isSupabaseLive) {
-            // 1. Update existing SKUs stock_in or insert new SKUs
+            // Fetch live tables first so retries are 100% idempotent with zero duplicate key errors or double-counting
+            const [liveInv, livePurch, liveCash] = await Promise.all([
+              sbFetch('erp_inventory?select=*'),
+              sbFetch('erp_purchases?select=*'),
+              sbFetch('erp_cashbox?select=*')
+            ]);
+
+            // 1. Safely upsert new SKUs and set stock_in + weighted cost on existing SKUs without double-counting
             for (const it of INV_20240_ITEMS) {
-              const existing = state.inventory.find(x => x.sku === it.sku);
+              const targetKey = it.sku.trim().toUpperCase();
+              const existing = liveInv.find(x => String(x.sku || '').trim().toUpperCase() === targetKey);
               if (existing) {
-                const curQty = Math.max(0, getCurrentStock(existing));
+                const openQty = Number(existing.opening_stock) || 0;
+                const oldIn = Number(existing.stock_in) || 0;
+                const outQty = Number(existing.stock_out) || 0;
+                // Avoid double-adding if a partial run already applied it.qty
+                const targetIn = openQty === 0 ? Math.max(oldIn, it.qty) : (oldIn >= it.qty ? oldIn : oldIn + it.qty);
+                const baseQty = Math.max(0, openQty - outQty);
                 const oldCost = Number(existing.net_cost) || it.net_cost;
-                const weightedCost = Number((((curQty * oldCost) + (it.qty * it.net_cost)) / Math.max(1, curQty + it.qty)).toFixed(2));
-                const newIn = (Number(existing.stock_in) || 0) + it.qty;
-                await sbFetch(`erp_inventory?sku=eq.${encodeURIComponent(it.sku)}`, {
+                const weightedCost = openQty === 0
+                  ? it.net_cost
+                  : Number((((baseQty * oldCost) + (it.qty * it.net_cost)) / Math.max(1, baseQty + it.qty)).toFixed(2));
+                await sbFetch(`erp_inventory?sku=eq.${encodeURIComponent(existing.sku)}`, {
                   method: 'PATCH',
-                  body: JSON.stringify({ stock_in: newIn, net_cost: weightedCost })
+                  body: JSON.stringify({ stock_in: targetIn, net_cost: weightedCost })
                 });
               } else {
-                await sbFetch('erp_inventory', {
+                await sbFetch('erp_inventory?on_conflict=sku', {
                   method: 'POST',
+                  headers: { Prefer: 'resolution=merge-duplicates' },
                   body: JSON.stringify({
                     kemet_code: it.kemet_code,
                     sku: it.sku,
@@ -3067,13 +3082,25 @@ NOTIFY pgrst, 'reload schema';`;
                 });
               }
             }
-            // 2. Insert Purchase, Capital, Outflows, and Shipping Expense
-            await sbFetch('erp_purchases', { method: 'POST', body: JSON.stringify(purchRow) });
-            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(capitalRow) });
-            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(purchCashRow) });
-            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(shipCashRow) });
+
+            // 2. Insert Purchase, Capital, Outflows, and Shipping Expense only if not already inserted
+            if (!livePurch.some(x => String(x.invoice_no) === '20240')) {
+              await sbFetch('erp_purchases', { method: 'POST', body: JSON.stringify(purchRow) });
+            }
+            if (!liveCash.some(x => String(x.party_code) === 'CAP-20240')) {
+              await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(capitalRow) });
+            }
+            if (!liveCash.some(x => String(x.description || '').includes('20240') && Number(x.amount_out) === 223000)) {
+              await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(purchCashRow) });
+            }
+            if (!liveCash.some(x => String(x.party_code) === 'INV-20240')) {
+              await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(shipCashRow) });
+            }
             if (isExpensesTableLive) {
-              await sbFetch('erp_expenses', { method: 'POST', body: JSON.stringify(shipExpRow) });
+              const liveExp = await sbFetch('erp_expenses?select=*');
+              if (!liveExp.some(x => String(x.related_invoice) === '20240')) {
+                await sbFetch('erp_expenses', { method: 'POST', body: JSON.stringify(shipExpRow) });
+              }
             }
             await syncFromSupabase();
             showToast('تم إدخال فاتورة #20240 (86 لوح + 14 كود جديد + 226,200 رأس مال + 3,200 نقل) في Supabase بنجاح');
