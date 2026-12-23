@@ -1033,7 +1033,7 @@
               <i data-lucide="user-plus" class="w-4 h-4"></i>
             </span>
             <div>
-              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v7)</span></h2>
+              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v8)</span></h2>
               <p class="text-xs text-slate-500">سجّل رقم العميل وتفاصيل المكالمة وحالته ليظهر تلقائياً في تقرير المبيعات</p>
             </div>
           </div>
@@ -5401,6 +5401,7 @@ notify pgrst, 'reload schema';</pre>
     }
 
     let waAuditDrawerOpen = false;
+    let waReturningDrawerOpen = false;
     let dupAuditDrawerOpen = false;
 
     function normalizeArabicNameForDup(name) {
@@ -5468,8 +5469,8 @@ notify pgrst, 'reload schema';</pre>
       return d.length >= 4 ? d.slice(-4) : "";
     }
 
-    function isWaInboxItemRegisteredInCrm(item) {
-      if (!item) return false;
+    function findMatchedCrmLeadForWaItem(item) {
+      if (!item) return null;
       const phoneIsReal = hasRealPhone({ phone: item.phone });
       const normP = phoneIsReal ? normalizeWaPhone(item.phone) : "";
       const last4 = extractLast4Digits(item.phone) || extractLast4Digits(item.name);
@@ -5478,14 +5479,18 @@ notify pgrst, 'reload schema';</pre>
       const normName = String(item.name || "").trim().toLowerCase();
       const detId = `LEAD-WA-${String(item.contactId || item.key).replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
-      return crmLeads.some(l => {
+      return crmLeads.find(l => {
         if (l.id === detId || l.inboxKey === item.key) return true;
         if (normP && hasRealPhone(l) && normalizeWaPhone(l.phone) === normP) return true;
         if (last4 && hasRealPhone(l) && extractLast4Digits(l.phone) === last4) return true;
         if (normU && normU.length >= 2 && normalizeWaUsername(l.waUsername) === normU) return true;
         if (normName && normName.length >= 3 && !normName.startsWith("whatsapp ") && String(l.name || "").trim().toLowerCase() === normName) return true;
         return false;
-      });
+      }) || null;
+    }
+
+    function isWaInboxItemRegisteredInCrm(item) {
+      return Boolean(findMatchedCrmLeadForWaItem(item));
     }
 
     function getWaAuditReport() {
@@ -5496,12 +5501,23 @@ notify pgrst, 'reload schema';</pre>
         return hasAnyId;
       });
       const missing = [];
+      const returningNeedsUpdate = [];
       let registeredCount = 0;
       valid.forEach(item => {
-        if (isWaInboxItemRegisteredInCrm(item)) registeredCount++;
-        else missing.push(item);
+        const matched = findMatchedCrmLeadForWaItem(item);
+        if (!matched) {
+          missing.push(item);
+        } else {
+          registeredCount++;
+          const recMs = item.receivedAt ? new Date(item.receivedAt).getTime() : 0;
+          const updMs = new Date(matched.updatedAt || matched.lastContactAt || (matched.date ? `${matched.date}T00:00:00` : 0)).getTime() || 0;
+          const dismissedRetKey = `ret_${item.key}_${item.receivedAt || ""}`;
+          if (recMs > 0 && recMs > (updMs + 60000) && !(inboxDismissed && inboxDismissed[dismissedRetKey])) {
+            returningNeedsUpdate.push({ item, lead: matched, dismissedRetKey });
+          }
+        }
       });
-      return { total: valid.length, registeredCount, missing };
+      return { total: valid.length, registeredCount, missing, returningNeedsUpdate };
     }
 
     function getPendingAutoInboxItems() {
@@ -5519,6 +5535,7 @@ notify pgrst, 'reload schema';</pre>
       if (!box) return;
       const report = getWaAuditReport();
       const missing = report.missing;
+      const returning = report.returningNeedsUpdate || [];
       const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
       const statusBadgeHtml = missing.length > 0
@@ -5535,6 +5552,7 @@ notify pgrst, 'reload schema';</pre>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${statusBadgeHtml}
+            ${returning.length > 0 ? `<button type="button" id="btn-toggle-wa-returning" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-sm cursor-pointer transition-all">🔄 ${returning.length} عميل قديم بعت رسالة جديدة — ${waReturningDrawerOpen ? "إخفاء ▲" : "تحديث ▼"}</button>` : ""}
             ${(() => {
               const dupGroups = getCrmDuplicatesReport();
               return dupGroups.length > 0
@@ -5639,7 +5657,46 @@ notify pgrst, 'reload schema';</pre>
         </div>
       ` : "";
 
-      box.innerHTML = barHtml + drawerHtml + dupDrawerHtml;
+      const returningDrawerHtml = (waReturningDrawerOpen && returning.length > 0) ? `
+        <div class="mt-2 bg-white rounded-2xl border-2 border-sky-400 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center text-base">🔄</span>
+              <div>
+                <h3 class="text-sm font-black text-ink-900">عملاء مسجّلين سابقاً بعتوا رسايل واتساب جديدة (${returning.length})</h3>
+                <p class="text-[11px] font-bold text-slate-500">الكروت دي مسجّلة بالفعل — افتح الكارت وعدّل آخر متابعة وهتتشال من هنا تلقائياً</p>
+              </div>
+            </div>
+            <button type="button" id="btn-close-wa-returning" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إغلاق ✕</button>
+          </div>
+          <div class="space-y-2 max-h-96 overflow-y-auto pl-1">
+            ${returning.map(({ item, lead, dismissedRetKey }) => {
+              const last4 = extractLast4Digits(item.phone) || extractLast4Digits(item.name);
+              const msgTime = formatArabicDateTime(item.receivedAt, "");
+              const stLabel = (CRM_STATUS_META[lead.status] || CRM_STATUS_META.followup).label;
+              return `
+                <div class="p-3 rounded-xl bg-sky-50/50 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <span class="text-[10px] font-black bg-sky-600 text-white px-2 py-0.5 rounded-full">عميل مسجّل</span>
+                      <span class="text-sm font-extrabold text-ink-900">${esc(lead.name || item.name || "عميل")}</span>
+                      ${last4 ? `<span dir="ltr" class="font-mono font-black bg-amber-100 text-amber-950 px-1.5 py-0.5 rounded">•••• ${esc(last4)}</span>` : ""}
+                      <span class="font-bold text-slate-600">• المسئول: <strong>${esc(lead.salesRep || "-")}</strong> • ${esc(stLabel)}</span>
+                      ${msgTime ? `<span class="text-[10px] font-bold text-sky-800">💬 رسالة: <span dir="ltr">${esc(msgTime)}</span></span>` : ""}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-ret-edit-id="${esc(lead.id)}" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">✏️ فتح الكارت للتعديل</button>
+                    <button type="button" data-ret-dismiss="${esc(dismissedRetKey)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold">تمت المراجعة</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      box.innerHTML = barHtml + drawerHtml + returningDrawerHtml + dupDrawerHtml;
 
       document.getElementById("btn-refresh-auto-inbox")?.addEventListener("click", () => cloudPullAll(false));
       document.getElementById("btn-toggle-wa-audit")?.addEventListener("click", () => {
@@ -5649,6 +5706,30 @@ notify pgrst, 'reload schema';</pre>
       document.getElementById("btn-close-wa-audit")?.addEventListener("click", () => {
         waAuditDrawerOpen = false;
         renderAutoInboxCard();
+      });
+      document.getElementById("btn-toggle-wa-returning")?.addEventListener("click", () => {
+        waReturningDrawerOpen = !waReturningDrawerOpen;
+        renderAutoInboxCard();
+      });
+      document.getElementById("btn-close-wa-returning")?.addEventListener("click", () => {
+        waReturningDrawerOpen = false;
+        renderAutoInboxCard();
+      });
+      box.querySelectorAll("[data-ret-edit-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lead = crmLeads.find(x => x.id === btn.dataset.retEditId);
+          if (lead) populateCrmFormForEdit(lead, false);
+        });
+      });
+      box.querySelectorAll("[data-ret-dismiss]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const k = btn.dataset.retDismiss;
+          inboxDismissed[k] = new Date().toISOString();
+          safeSave(STORAGE_KEYS.INBOX_DISMISSED, inboxDismissed);
+          await cloudUpsertRow("inbox_dismissed", inboxDismissed);
+          renderAutoInboxCard();
+          showToast("تم إخفاء تنبيه التحديث ✓");
+        });
       });
       document.getElementById("btn-toggle-dup-audit")?.addEventListener("click", () => {
         dupAuditDrawerOpen = !dupAuditDrawerOpen;
