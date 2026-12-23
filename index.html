@@ -520,18 +520,26 @@
             </div>
 
             <!-- BOGO Offer Notice -->
-            <div id="offer1-unit-hint" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
-              <i data-lucide="gift" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-              <div class="text-xs text-emerald-900">
-                <p id="bogo-hint-title" class="font-extrabold">عرض وحدة + وحدة مجاناً مفعّل!</p>
-                <p class="mt-0.5 text-emerald-700">عند إضافة هذه الوحدة، سيتم إدراج وحدة ثانية مطابقة في العقد بسعر <strong>مجاني</strong> تلقائياً.</p>
+            <div id="offer1-unit-hint" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2.5">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="gift" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs text-emerald-900">
+                  <p id="bogo-hint-title" class="font-extrabold">عرض وحدة + وحدة مجاناً مفعّل! (مرة واحدة فقط في العقد)</p>
+                  <p class="mt-0.5 text-emerald-800 font-bold">شرط العرض: الوحدتين <strong>لون واحد فقط</strong> (مينفعش واحدة لون وواحدة لون) • وتتحسب التكلفة على <strong>السعر الأعلى</strong> تلقائياً.</p>
+                </div>
+              </div>
+              <div>
+                <label for="bogo-second-unit-select" class="block text-[11px] font-extrabold text-emerald-950 mb-1">الوحدة الثانية ضمن العرض (نفس اللون إلزامي):</label>
+                <select id="bogo-second-unit-select" class="w-full px-3 py-2 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-ink-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="same">مطابقة تماماً للوحدة الأولى (نفس المقاس ونفس اللون)</option>
+                </select>
               </div>
             </div>
 
             <!-- Per-Unit Price Override (Normal Tier ONLY — Internal Reason Never Shown to Client) -->
             <div id="unit-normal-price-override-box" class="mb-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-300 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label for="input-unit-custom-price" class="text-xs font-extrabold text-amber-950">تعديل سعر هذه الوحدة (اختياري — بند النورمال فقط)</label>
+                <label for="input-unit-custom-price" class="text-xs font-extrabold text-amber-950">تعديل سعر الوحدة (للأعلى مسموح تلقائياً — وللأقل بموافقة الإدارة)</label>
                 <button type="button" id="btn-unit-reset-price" class="hidden text-[11px] font-extrabold text-brand-700 hover:underline">إرجاع لسعر السيستم</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -592,7 +600,7 @@
             <!-- Sales Discount 0% - 5% -->
             <div class="mb-4">
               <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-bold text-slate-700">خصم المبيعات المسموح (حتى 5% فقط)</label>
+                <label class="text-xs font-bold text-slate-700">خصم المبيعات (0% – 10%)</label>
                 <span id="discount-badge" class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">0%</span>
               </div>
               <div id="discount-buttons" class="grid grid-cols-6 gap-1.5">
@@ -603,7 +611,7 @@
             <!-- Rule Alert Box when 5% is active -->
             <div id="five-percent-lock-alert" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold flex items-start gap-2">
               <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-              <span>تم تطبيق الحد الأقصى للخصم (5%) — لذلك تم قفل خيار الشحن المجاني والتركيب المجاني تلقائياً حسب سياسة الشركة.</span>
+              <span>تم تطبيق خصم أكبر من 4% — لذلك الشحن والتركيب بفلوس تلقائياً ولا يمكن جعلهما مجانيين حسب سياسة الشركة.</span>
             </div>
 
             <!-- Shipping & Installation Toggles -->
@@ -611,9 +619,9 @@
               <!-- Shipping Row -->
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="flex items-center gap-2.5">
-                  <input type="checkbox" id="chk-include-shipping" checked class="w-4 h-4 accent-brand-500 rounded cursor-pointer" />
+                  <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-sm shrink-0">🚚</span>
                   <div>
-                    <p class="text-sm font-bold text-ink-900">الشحن</p>
+                    <p class="text-sm font-bold text-ink-900">الشحن (أساسي في العقد)</p>
                     <p id="shipping-price-label" class="text-xs text-slate-500 font-semibold">500 ج.م</p>
                   </div>
                 </div>
@@ -625,9 +633,9 @@
               <!-- Installation Row -->
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="flex items-center gap-2.5">
-                  <input type="checkbox" id="chk-include-install" checked class="w-4 h-4 accent-brand-500 rounded cursor-pointer" />
+                  <span class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center text-sm shrink-0">🔧</span>
                   <div>
-                    <p class="text-sm font-bold text-ink-900">التركيب</p>
+                    <p class="text-sm font-bold text-ink-900">التركيب (أساسي في العقد)</p>
                     <p id="install-price-label" class="text-xs text-slate-500 font-semibold">700 ج.م</p>
                   </div>
                 </div>
@@ -806,30 +814,24 @@
           <!-- Discount & Services -->
           <div class="pt-2 border-t border-slate-100 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-ink-900">خصم المبيعات (0% – 5%)</span>
+              <span class="text-xs font-extrabold text-ink-900">خصم المبيعات (0% – 10%)</span>
               <span id="qt-discount-label" class="text-xs font-black text-brand-600">0%</span>
             </div>
             <div class="grid grid-cols-6 gap-1">
               <button type="button" data-qt-disc="0" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-brand-500 text-white">0%</button>
-              <button type="button" data-qt-disc="1" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">1%</button>
               <button type="button" data-qt-disc="2" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">2%</button>
-              <button type="button" data-qt-disc="3" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">3%</button>
               <button type="button" data-qt-disc="4" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">4%</button>
-              <button type="button" data-qt-disc="5" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">5%</button>
+              <button type="button" data-qt-disc="6" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">6%</button>
+              <button type="button" data-qt-disc="8" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">8%</button>
+              <button type="button" data-qt-disc="10" class="qt-disc-btn py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 text-slate-700">10%</button>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <label class="flex items-center gap-1.5 text-xs font-bold text-ink-900 cursor-pointer">
-                  <input type="checkbox" id="qt-include-shipping" checked class="w-4 h-4 accent-brand-500" />
-                  <span>الشحن</span>
-                </label>
+                <span class="text-xs font-bold text-ink-900">🚚 الشحن</span>
                 <button type="button" id="btn-qt-free-shipping" class="px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-300 bg-white text-slate-600">جعله مجاني</button>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <label class="flex items-center gap-1.5 text-xs font-bold text-ink-900 cursor-pointer">
-                  <input type="checkbox" id="qt-include-install" checked class="w-4 h-4 accent-brand-500" />
-                  <span>التركيب</span>
-                </label>
+                <span class="text-xs font-bold text-ink-900">🔧 التركيب</span>
                 <button type="button" id="btn-qt-free-install" class="px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-300 bg-white text-slate-600">جعله مجاني</button>
               </div>
             </div>
@@ -854,7 +856,7 @@
           <div id="qt-panel-unit" class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">موديل / مقاس الوحدة (لون كامل خارجي وداخلي)</label>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">موديل / مقاس الوحدة</label>
                 <select id="qt-unit-size" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                   <option value="60">60 سم</option>
                   <option value="80" selected>80 سم</option>
@@ -898,7 +900,7 @@
           <!-- Mode 2: Cabinet / Tall Storage -->
           <div id="qt-panel-cabinet" class="hidden space-y-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">موديل الدولاب — لون كامل خارجي وداخلي (أو مقاس خاص)</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">موديل الدولاب (أو مقاس خاص)</label>
               <select id="qt-cabinet-model" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white"></select>
             </div>
             <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
@@ -1033,7 +1035,7 @@
               <i data-lucide="user-plus" class="w-4 h-4"></i>
             </span>
             <div>
-              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v8)</span></h2>
+              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v9)</span></h2>
               <p class="text-xs text-slate-500">سجّل رقم العميل وتفاصيل المكالمة وحالته ليظهر تلقائياً في تقرير المبيعات</p>
             </div>
           </div>
@@ -2615,12 +2617,55 @@ notify pgrst, 'reload schema';</pre>
       return total;
     }
 
-    function getEffectiveItemTotal(item, tierId) {
-      const official = calculateUnitBasePrice(item, tierId) + calculateAddonsTotal(item.selectedAddons);
-      if (tierId === "normal" && Number(item.customUnitTotal) > 0) {
-        return { official, effective: Math.round(Number(item.customUnitTotal)), overridden: Math.round(Number(item.customUnitTotal)) !== official };
+    const MAX_CONTRACT_OFFER1 = 1; // 1+1 allowed once per contract
+    const MAX_CONTRACT_OFFER2 = 2; // -2000 EGP allowed up to 2 units per contract
+
+    function getContractOfferCounts(items = draft.items) {
+      let offer1Count = 0;
+      let offer2Count = 0;
+      (Array.isArray(items) ? items : []).forEach(it => {
+        const t = it.itemTier || draft.pricingTier || "normal";
+        const tObj = getTierObj(t);
+        if (tObj && tObj.type === "bogo") offer1Count++;
+        else if (t === "offer2" || (tObj && tObj.type === "discount_fixed")) offer2Count++;
+      });
+      return {
+        offer1Count,
+        offer2Count,
+        offer1Left: Math.max(0, MAX_CONTRACT_OFFER1 - offer1Count),
+        offer2Left: Math.max(0, MAX_CONTRACT_OFFER2 - offer2Count)
+      };
+    }
+
+    function getBogoSecondUnitOptions() {
+      const opts = [];
+      Object.keys(config.units || {}).filter(k => k !== "custom").forEach(sz => {
+        const szObj = config.units[sz];
+        if (!szObj || !szObj.variants) return;
+        Object.keys(szObj.variants).forEach(vk => {
+          const v = szObj.variants[vk];
+          opts.push({ key: `${sz}|${vk}`, size: sz, variant: vk, label: `${sz} سم (${v.label})`, offer1Price: Number(v.offer1) || Number(v.normal) || 0 });
+        });
+      });
+      return opts;
+    }
+
+    function getEffectiveItemTotal(item, fallbackTierId) {
+      const tierId = item.itemTier || fallbackTierId || "normal";
+      const tierObj = getTierObj(tierId);
+      const isBogoItem = tierObj && tierObj.type === "bogo";
+      let baseOfficial = calculateUnitBasePrice(item, tierId);
+      if (isBogoItem && item.bogoSecondKey && item.bogoSecondKey !== "same") {
+        const [s2, v2] = String(item.bogoSecondKey).split("|");
+        const p2 = calculateUnitBasePrice({ productType: "unit", size: s2, variant: v2 }, tierId);
+        if (p2 > baseOfficial) baseOfficial = p2;
       }
-      return { official, effective: official, overridden: false };
+      const official = baseOfficial + calculateAddonsTotal(item.selectedAddons);
+      if (Number(item.customUnitTotal) > 0) {
+        const eff = Math.round(Number(item.customUnitTotal));
+        return { official, effective: eff, overridden: eff !== official, tierId, isBogoItem };
+      }
+      return { official, effective: official, overridden: false, tierId, isBogoItem };
     }
 
     function calculateDraftTotals() {
@@ -2630,15 +2675,18 @@ notify pgrst, 'reload schema';</pre>
       let hasCustomUnit = false;
       let hasLowerUnit = false;
       let hasHigherUnit = false;
+      let anyBogoItem = false;
       const itemReasons = [];
-      const tierObj = getTierObj(draft.pricingTier);
-      const isBogo = tierObj && tierObj.type === "bogo";
+
+      draft.includeShipping = true;
+      draft.includeInstall = true;
 
       for (const item of draft.items) {
         const res = getEffectiveItemTotal(item, draft.pricingTier);
         systemSubtotal += res.official;
         subtotal += res.effective;
-        totalPhysicalUnits += (isBogo ? 2 : 1);
+        if (res.isBogoItem) anyBogoItem = true;
+        totalPhysicalUnits += (res.isBogoItem ? 2 : 1);
         if (res.overridden) {
           hasCustomUnit = true;
           if (res.effective < res.official) hasLowerUnit = true;
@@ -2650,8 +2698,8 @@ notify pgrst, 'reload schema';</pre>
         }
       }
 
-      const discPct = Math.max(0, Math.min(5, Number(draft.discountPercent) || 0));
-      if (discPct === 5) {
+      const discPct = Math.max(0, Math.min(10, Number(draft.discountPercent) || 0));
+      if (discPct > 4) {
         draft.freeShipping = false;
         draft.freeInstall = false;
       }
@@ -2704,7 +2752,7 @@ notify pgrst, 'reload schema';</pre>
         p2Pct,
         p3Pct,
         totalPhysicalUnits,
-        isBogo
+        isBogo: anyBogoItem
       };
     }
 
@@ -2798,24 +2846,47 @@ notify pgrst, 'reload schema';</pre>
     // =========================================================================
     function renderPricingTiers() {
       const container = document.getElementById("pricing-tier-cards");
+      const counts = getContractOfferCounts(draft.items);
       const activeTierObj = config.tiers.find(t => t.id === draft.pricingTier);
       if (!activeTierObj || !activeTierObj.enabled) {
         draft.pricingTier = config.tiers[0].id;
+      }
+      if (activeTierObj?.type === "bogo" && counts.offer1Left <= 0) {
+        draft.pricingTier = counts.offer2Left > 0 ? "offer2" : "normal";
+      } else if ((draft.pricingTier === "offer2" || activeTierObj?.type === "discount_fixed") && counts.offer2Left <= 0) {
+        draft.pricingTier = "normal";
       }
 
       container.className = config.tiers.length >= 4
         ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
         : "grid grid-cols-1 sm:grid-cols-3 gap-3";
 
+      let quotaBar = document.getElementById("contract-offer-quota-bar");
+      if (!quotaBar && container.parentElement) {
+        quotaBar = document.createElement("div");
+        quotaBar.id = "contract-offer-quota-bar";
+        quotaBar.className = "mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-extrabold";
+        container.insertAdjacentElement("afterend", quotaBar);
+      }
+      if (quotaBar) {
+        quotaBar.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg border ${counts.offer1Left > 0 ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-slate-100 border-slate-300 text-slate-500"}">🎁 عرض 1+1: ${counts.offer1Count}/${MAX_CONTRACT_OFFER1} ${counts.offer1Left > 0 ? "(متاح • لون واحد • السعر الأعلى)" : "(استُخدم بالكامل ✓)"}</span>
+          <span class="px-2.5 py-1 rounded-lg border ${counts.offer2Left > 0 ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-slate-100 border-slate-300 text-slate-500"}">🏷️ خصم 2,000 ج: ${counts.offer2Count}/${MAX_CONTRACT_OFFER2} ${counts.offer2Left > 0 ? `(متبقي ${counts.offer2Left})` : "(استُخدم بالكامل ✓)"}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">📌 بعد الـ 4 وحدات: نورمال فقط</span>
+        `;
+      }
+
       container.innerHTML = config.tiers.map(t => {
         const isSelected = draft.pricingTier === t.id;
-        if (!t.enabled) {
+        const capReached = (t.type === "bogo" && counts.offer1Left <= 0) || ((t.id === "offer2" || t.type === "discount_fixed") && counts.offer2Left <= 0);
+        if (!t.enabled || capReached) {
           return `
             <div class="p-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-extrabold text-slate-400">${t.badge} (متوقف)</span>
+                <span class="text-xs font-extrabold text-slate-400">${t.badge} ${!t.enabled ? "(متوقف)" : "(اكتمل الحد الأقصى)"}</span>
               </div>
               <p class="text-sm font-bold text-slate-400">${t.title}</p>
+              ${capReached ? '<p class="text-[10px] font-bold text-slate-500 mt-0.5">تم استهلاك الحد المسموح في هذا العقد</p>' : ""}
             </div>
           `;
         }
@@ -2850,7 +2921,17 @@ notify pgrst, 'reload schema';</pre>
       const isBogo = curTier && curTier.type === "bogo";
       document.getElementById("offer1-unit-hint").classList.toggle("hidden", !isBogo);
       if (isBogo) {
-        document.getElementById("bogo-hint-title").textContent = `${curTier.title} مفعّل!`;
+        document.getElementById("bogo-hint-title").textContent = `${curTier.title} مفعّل! (مرة واحدة فقط في العقد)`;
+        const sel2 = document.getElementById("bogo-second-unit-select");
+        if (sel2 && sel2.options.length <= 1) {
+          getBogoSecondUnitOptions().forEach(o => {
+            const opt = document.createElement("option");
+            opt.value = o.key;
+            opt.textContent = `${o.label} — ${formatEGP(o.offer1Price)} ج.م (نفس اللون إلزامي)`;
+            sel2.appendChild(opt);
+          });
+          sel2.addEventListener("change", updateBuilderUnitPriceUI);
+        }
       }
     }
 
@@ -3028,8 +3109,16 @@ notify pgrst, 'reload schema';</pre>
     function updateBuilderUnitPriceUI() {
       const liveBase = calculateUnitBasePrice(builderUnit, draft.pricingTier);
       const liveAddons = calculateAddonsTotal(builderUnit.selectedAddons);
-      const officialTotal = liveBase + liveAddons;
-      const isNormal = draft.pricingTier === "normal";
+      let officialTotal = liveBase + liveAddons;
+      const curTierLive = getTierObj(draft.pricingTier);
+      if (curTierLive && curTierLive.type === "bogo") {
+        const bSel = document.getElementById("bogo-second-unit-select");
+        if (bSel && bSel.value && bSel.value !== "same") {
+          const [s2, v2] = String(bSel.value).split("|");
+          const p2 = calculateUnitBasePrice({ productType: "unit", size: s2, variant: v2 }, draft.pricingTier) + liveAddons;
+          if (p2 > officialTotal) officialTotal = p2;
+        }
+      }
 
       const box = document.getElementById("unit-normal-price-override-box");
       const pInput = document.getElementById("input-unit-custom-price");
@@ -3037,10 +3126,10 @@ notify pgrst, 'reload schema';</pre>
       const resetBtn = document.getElementById("btn-unit-reset-price");
       const hint = document.getElementById("unit-price-diff-hint");
 
-      if (box) box.classList.toggle("hidden", !isNormal);
+      if (box) box.classList.remove("hidden");
       let displayTotal = officialTotal;
 
-      if (isNormal && pInput) {
+      if (pInput) {
         pInput.placeholder = `السعر الرسمي: ${formatEGP(officialTotal)} ج.م (اتركه فارغاً أو عدّله)`;
         const rawVal = Number(pInput.value);
         const hasOverride = Number.isFinite(rawVal) && rawVal > 0 && Math.round(rawVal) !== officialTotal;
@@ -3071,7 +3160,7 @@ notify pgrst, 'reload schema';</pre>
     }
 
     function getUnitDescriptionText(item) {
-      const finishStr = " — لون كامل خارجي وداخلي";
+      const finishStr = "";
       if (item.productType === "cabinet") {
         const cabs = config.cabinets || DEFAULT_CONFIG.cabinets;
         const cab = cabs.find(c => c.id === item.cabinetId);
@@ -3110,6 +3199,7 @@ notify pgrst, 'reload schema';</pre>
 
       list.innerHTML = draft.items.map((item, idx) => {
         const priceInfo = getEffectiveItemTotal(item, draft.pricingTier);
+        const itemTierObj = getTierObj(priceInfo.tierId);
         const addonsTotal = calculateAddonsTotal(item.selectedAddons);
         const unitDiff = priceInfo.effective - priceInfo.official;
         const overrideBadge = priceInfo.overridden
@@ -3134,7 +3224,8 @@ notify pgrst, 'reload schema';</pre>
                 ${item.notes ? `<p class="text-xs text-slate-500 mt-0.5">ملاحظات: ${item.notes}</p>` : ""}
                 ${addonBadges ? `<div class="flex flex-wrap gap-1.5 mt-2">${addonBadges}</div>` : ""}
                 ${overrideBadge}
-                ${totals.isBogo ? `<div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">+ وحدة ثانية مطابقة (مجاني - ${curTier.badge})</div>` : ""}
+                <div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold ${priceInfo.isBogoItem ? "bg-emerald-100 text-emerald-800" : (priceInfo.tierId === "offer2" ? "bg-amber-100 text-amber-900" : "bg-slate-200 text-slate-700")}">${itemTierObj ? itemTierObj.badge : "أساسي"}</div>
+                ${priceInfo.isBogoItem ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">+ وحدة ثانية (${item.bogoSecondLabel || "مطابقة تماماً"} — نفس اللون ${item.colorCode} — محسوبة على السعر الأعلى)</div>` : ""}
               </div>
               <div class="text-left shrink-0 flex flex-col items-end gap-2">
                 <span class="text-base font-black text-brand-600">${formatEGP(priceInfo.effective)} <span class="text-[11px]">ج</span></span>
@@ -3159,12 +3250,12 @@ notify pgrst, 'reload schema';</pre>
       const curTier = getTierObj(draft.pricingTier);
 
       const discContainer = document.getElementById("discount-buttons");
-      discContainer.innerHTML = [0, 1, 2, 3, 4, 5].map(pct => {
+      discContainer.innerHTML = [0, 2, 4, 6, 8, 10].map(pct => {
         const active = draft.discountPercent === pct;
         return `
           <button type="button" data-disc="${pct}" class="disc-btn py-2 rounded-xl text-xs font-extrabold border-2 transition-all ${
             active
-              ? (pct === 5 ? "border-amber-600 bg-amber-600 text-white" : "border-brand-500 bg-brand-500 text-white")
+              ? (pct > 4 ? "border-amber-600 bg-amber-600 text-white" : "border-brand-500 bg-brand-500 text-white")
               : "border-slate-200 bg-white text-slate-700 hover:border-brand-300"
           }">
             ${pct}%
@@ -3176,40 +3267,35 @@ notify pgrst, 'reload schema';</pre>
         btn.addEventListener("click", () => {
           const val = Number(btn.dataset.disc);
           draft.discountPercent = val;
-          if (val === 5 && (draft.freeShipping || draft.freeInstall)) {
+          if (val > 4 && (draft.freeShipping || draft.freeInstall)) {
             draft.freeShipping = false;
             draft.freeInstall = false;
-            showToast("تم إلغاء الشحن/التركيب المجاني تلقائياً لأن الخصم وصل 5%", "warning");
+            showToast("تم إلغاء الشحن/التركيب المجاني تلقائياً لأن الخصم أكبر من 4%", "warning");
           }
           renderDiscountAndSummary();
         });
       });
 
       document.getElementById("discount-badge").textContent = `${totals.discPct}%`;
-      const isFiveLocked = totals.discPct === 5;
-      document.getElementById("five-percent-lock-alert").classList.toggle("hidden", !isFiveLocked);
+      const isOver4Locked = totals.discPct > 4;
+      document.getElementById("five-percent-lock-alert").classList.toggle("hidden", !isOver4Locked);
 
-      document.getElementById("chk-include-shipping").checked = draft.includeShipping;
-      document.getElementById("chk-include-install").checked = draft.includeInstall;
+      draft.includeShipping = true;
+      draft.includeInstall = true;
 
-      document.getElementById("shipping-price-label").textContent = !draft.includeShipping
-        ? "غير مدرج"
-        : (draft.freeShipping ? "مجاني (0 ج.م)" : `${formatEGP(config.services.shipping)} ج.م`);
-
-      document.getElementById("install-price-label").textContent = !draft.includeInstall
-        ? "غير مدرج"
-        : (draft.freeInstall ? "مجاني (0 ج.م)" : `${formatEGP(config.services.installation)} ج.م`);
+      document.getElementById("shipping-price-label").textContent = draft.freeShipping ? "مجاني (0 ج.م)" : `${formatEGP(config.services.shipping)} ج.م`;
+      document.getElementById("install-price-label").textContent = draft.freeInstall ? "مجاني (0 ج.م)" : `${formatEGP(config.services.installation)} ج.م`;
 
       const btnFreeShip = document.getElementById("btn-free-shipping");
       const btnFreeInst = document.getElementById("btn-free-install");
 
       [
-        { btn: btnFreeShip, isFree: draft.freeShipping, included: draft.includeShipping },
-        { btn: btnFreeInst, isFree: draft.freeInstall, included: draft.includeInstall }
-      ].forEach(({ btn, isFree, included }) => {
-        if (isFiveLocked || !included) {
+        { btn: btnFreeShip, isFree: draft.freeShipping },
+        { btn: btnFreeInst, isFree: draft.freeInstall }
+      ].forEach(({ btn, isFree }) => {
+        if (isOver4Locked) {
           btn.disabled = true;
-          btn.textContent = isFiveLocked ? "مقفول (خصم 5%)" : "غير مدرج";
+          btn.textContent = "مقفول (خصم > 4%)";
           btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed";
         } else {
           btn.disabled = false;
@@ -3497,10 +3583,12 @@ notify pgrst, 'reload schema';</pre>
             </tr>
           `;
 
-          if (totals.isBogo) {
+          const rowPriceInfo = getEffectiveItemTotal(item, draft.pricingTier);
+          if (rowPriceInfo.isBogoItem) {
+            const secondDesc = item.bogoSecondLabel ? `وحدة حوض ${item.bogoSecondLabel}` : getUnitDescriptionText(item);
             specsRowsHtml += `
               <tr>
-                <td><strong>${getUnitDescriptionText(item)}</strong><div style="font-size:11px; color:#059669;">(وحدة إضافية ضمن ${curTier.title})</div></td>
+                <td><strong>${secondDesc}</strong><div style="font-size:11px; color:#059669;">(وحدة ثانية ضمن عرض وحدة + وحدة — نفس اللون إلزامي)</div></td>
                 <td>بورديوم كود ${item.colorCode}<br/><span style="font-size:11px; color:#475569;">(${item.colorName})</span></td>
                 <td><strong style="color:#059669;">مجاني</strong></td>
               </tr>
@@ -5402,6 +5490,7 @@ notify pgrst, 'reload schema';</pre>
 
     let waAuditDrawerOpen = false;
     let waReturningDrawerOpen = false;
+    let waRegisteredDrawerOpen = false;
     let dupAuditDrawerOpen = false;
 
     function normalizeArabicNameForDup(name) {
@@ -5502,13 +5591,13 @@ notify pgrst, 'reload schema';</pre>
       });
       const missing = [];
       const returningNeedsUpdate = [];
-      let registeredCount = 0;
+      const registered = [];
       valid.forEach(item => {
         const matched = findMatchedCrmLeadForWaItem(item);
         if (!matched) {
           missing.push(item);
         } else {
-          registeredCount++;
+          registered.push({ item, lead: matched });
           const recMs = item.receivedAt ? new Date(item.receivedAt).getTime() : 0;
           const updMs = new Date(matched.updatedAt || matched.lastContactAt || (matched.date ? `${matched.date}T00:00:00` : 0)).getTime() || 0;
           const dismissedRetKey = `ret_${item.key}_${item.receivedAt || ""}`;
@@ -5517,7 +5606,7 @@ notify pgrst, 'reload schema';</pre>
           }
         }
       });
-      return { total: valid.length, registeredCount, missing, returningNeedsUpdate };
+      return { total: valid.length, registeredCount: registered.length, registered, missing, returningNeedsUpdate };
     }
 
     function getPendingAutoInboxItems() {
@@ -5540,15 +5629,15 @@ notify pgrst, 'reload schema';</pre>
 
       const statusBadgeHtml = missing.length > 0
         ? `<button type="button" id="btn-toggle-wa-audit" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black shadow-sm cursor-pointer transition-all ${waAuditDrawerOpen ? "" : "animate-pulse"}">🚨 ${missing.length} رسالة واتساب لم تُسجّل — ${waAuditDrawerOpen ? "إخفاء القائمة ▲" : "اضغط للعرض ▼"}</button>`
-        : `<span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black">✅ كل رسايل الواتساب متسجّلة (${report.registeredCount})</span>`;
+        : `<button type="button" id="btn-toggle-wa-registered" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm cursor-pointer transition-all">✅ كل رسايل الواتساب متسجّلة (${report.registeredCount}) — ${waRegisteredDrawerOpen ? "إخفاء ▲" : "اضغط للعرض ▼"}</button>`;
 
       const barHtml = `
         <div class="${missing.length > 0 ? "bg-amber-50/90 border-2 border-amber-400" : "bg-emerald-50/80 border border-emerald-300"} rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-sm">
           <div class="flex flex-wrap items-center gap-2 font-bold text-ink-900">
             <span class="text-base">🔍</span>
             <span><strong>مراجعة الواتساب ورا الموظفين:</strong></span>
-            <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-extrabold">💬 وارد واتساب: ${report.total}</span>
-            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold">✅ متسجّل: ${report.registeredCount}</span>
+            <button type="button" id="btn-toggle-wa-registered-mini" class="px-2 py-0.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-extrabold cursor-pointer">💬 وارد واتساب: ${report.total}</button>
+            <button type="button" id="btn-toggle-wa-registered-ok" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 font-extrabold cursor-pointer">✅ متسجّل: ${report.registeredCount}</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${statusBadgeHtml}
@@ -5696,8 +5785,64 @@ notify pgrst, 'reload schema';</pre>
         </div>
       ` : "";
 
-      box.innerHTML = barHtml + drawerHtml + returningDrawerHtml + dupDrawerHtml;
+      
+      const registeredList = report.registered || [];
+      const registeredDrawerHtml = (waRegisteredDrawerOpen && registeredList.length > 0) ? `
+        <div class="mt-2 bg-white rounded-2xl border-2 border-emerald-300 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base">✅</span>
+              <div>
+                <h3 class="text-sm font-black text-ink-900">رسائل الواتساب المتسجّلة في السيستم (${registeredList.length})</h3>
+                <p class="text-[11px] font-bold text-slate-500">تقدر تشوف آخر 4 أرقام أو الاسم وتفتح كارت العميل مباشرة</p>
+              </div>
+            </div>
+            <button type="button" id="btn-close-wa-registered" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إغلاق ✕</button>
+          </div>
+          <div class="space-y-2 max-h-96 overflow-y-auto pl-1">
+            ${registeredList.map(({ item, lead }) => {
+              const phoneIsReal = hasRealPhone({ phone: item.phone });
+              const last4 = extractLast4Digits(item.phone) || extractLast4Digits(lead.phone) || extractLast4Digits(item.name);
+              const timeLabel = item.receivedAt ? String(item.receivedAt).slice(0, 16).replace("T", " ") : "";
+              return `
+                <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${last4 ? `<span dir="ltr" class="text-xs font-mono font-black bg-amber-100 text-amber-950 border border-amber-300 px-2 py-0.5 rounded">آخر 4 أرقام: ${esc(last4)}</span>` : ""}
+                      <span class="text-sm font-extrabold text-ink-900">${esc(lead.name || item.name || "عميل واتساب")}</span>
+                      ${phoneIsReal ? `<span dir="ltr" class="text-xs font-mono font-bold bg-slate-200 text-ink-900 px-2 py-0.5 rounded">${esc(item.phone)}</span>` : ""}
+                      <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">مع: ${esc(lead.rep || "غير محدد")}</span>
+                      ${timeLabel ? `<span dir="ltr" class="text-[10px] font-bold text-slate-500">${esc(timeLabel)}</span>` : ""}
+                    </div>
+                    ${item.message ? `<p class="text-[11px] font-bold text-slate-600 truncate">💬 ${esc(item.message)}</p>` : ""}
+                  </div>
+                  <button type="button" data-wa-reg-open="${esc(lead.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">✏️ فتح الكارت</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : (waRegisteredDrawerOpen ? `
+        <div class="mt-2 bg-white rounded-2xl border border-slate-200 p-3 text-center text-xs font-bold text-slate-500">لا توجد رسائل واتساب مسجّلة حالياً في الفحص</div>
+      ` : "");
+      box.innerHTML = barHtml + drawerHtml + returningDrawerHtml + dupDrawerHtml + registeredDrawerHtml;
 
+      ["btn-toggle-wa-registered", "btn-toggle-wa-registered-mini", "btn-toggle-wa-registered-ok"].forEach(bid => {
+        document.getElementById(bid)?.addEventListener("click", () => {
+          waRegisteredDrawerOpen = !waRegisteredDrawerOpen;
+          renderAutoInboxCard();
+        });
+      });
+      document.getElementById("btn-close-wa-registered")?.addEventListener("click", () => {
+        waRegisteredDrawerOpen = false;
+        renderAutoInboxCard();
+      });
+      box.querySelectorAll("[data-wa-reg-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lid = btn.getAttribute("data-wa-reg-open");
+          if (typeof openCrmEdit === "function" && lid) openCrmEdit(lid);
+        });
+      });
       document.getElementById("btn-refresh-auto-inbox")?.addEventListener("click", () => cloudPullAll(false));
       document.getElementById("btn-toggle-wa-audit")?.addEventListener("click", () => {
         waAuditDrawerOpen = !waAuditDrawerOpen;
@@ -6474,8 +6619,10 @@ notify pgrst, 'reload schema';</pre>
         if (effPrice !== sysPrice) hasPriceOverride = true;
       }
 
-      const discPct = Math.max(0, Math.min(5, Number(quoteDraft.discountPercent) || 0));
-      if (discPct === 5) {
+      quoteDraft.includeShipping = true;
+      quoteDraft.includeInstall = true;
+      const discPct = Math.max(0, Math.min(10, Number(quoteDraft.discountPercent) || 0));
+      if (discPct > 4) {
         quoteDraft.freeShipping = false;
         quoteDraft.freeInstall = false;
       }
@@ -6618,17 +6765,15 @@ notify pgrst, 'reload schema';</pre>
       if (item.itemType === "cabinet") {
         const cabs = config.cabinets || DEFAULT_CONFIG.cabinets;
         const cab = cabs.find(c => c.id === item.cabinetId);
-        const finishTxt = "لون كامل خارجي وداخلي";
         const baseTitle = (cab && item.cabinetId !== "custom_cabinet") ? cab.label : `دولاب مقاس خاص (${item.cabDoors} ضرفة / ${item.cabShelves} رف)`;
-        return `${baseTitle} — مقاس (${item.cabW} عرض × ${item.cabH} ارتفاع × ${item.cabD} عمق سم) — ${finishTxt}`;
+        return `${baseTitle} — مقاس (${item.cabW} عرض × ${item.cabH} ارتفاع × ${item.cabD} عمق سم)`;
       }
-      const finishTxt = "لون كامل خارجي وداخلي";
       const dimsTxt = `(${item.dimW || item.customWidth || item.size} عرض × ${item.dimH || 50} ارتفاع × ${item.dimD || 50} عمق سم)`;
       if (item.size === "custom") {
-        return `وحدة حمام مقاس خاص ${dimsTxt} — ${item.customDrawers} درج و ${item.customDoors} درفة — ${finishTxt}`;
+        return `وحدة حمام مقاس خاص ${dimsTxt} — ${item.customDrawers} درج و ${item.customDoors} درفة`;
       }
       const vLabel = config.units[item.size]?.variants[item.variant]?.label || "";
-      return `وحدة حمام ${item.size} سم (${vLabel}) ${dimsTxt} — ${finishTxt}`;
+      return `وحدة حمام ${item.size} سم (${vLabel}) ${dimsTxt}`;
     }
 
     function renderQuoteItemsList() {
@@ -6872,19 +7017,19 @@ notify pgrst, 'reload schema';</pre>
       if (shipCb) shipCb.checked = !!quoteDraft.includeShipping;
       if (instCb) instCb.checked = !!quoteDraft.includeInstall;
 
-      const lockedFree = discPct === 5;
+      const lockedFree = discPct > 4;
       const btnFreeShip = document.getElementById("btn-qt-free-shipping");
       const btnFreeInst = document.getElementById("btn-qt-free-install");
       if (btnFreeShip) {
-        btnFreeShip.disabled = lockedFree || !quoteDraft.includeShipping;
-        btnFreeShip.textContent = quoteDraft.freeShipping ? "مجاني ✓" : (lockedFree ? "مغلق (خصم 5%)" : "جعله مجاني");
+        btnFreeShip.disabled = lockedFree;
+        btnFreeShip.textContent = quoteDraft.freeShipping ? "مجاني ✓" : (lockedFree ? "مغلق (>4%)" : "جعله مجاني");
         btnFreeShip.className = quoteDraft.freeShipping
           ? "px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 text-white"
           : "px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-300 bg-white text-slate-600 disabled:opacity-40";
       }
       if (btnFreeInst) {
-        btnFreeInst.disabled = lockedFree || !quoteDraft.includeInstall;
-        btnFreeInst.textContent = quoteDraft.freeInstall ? "مجاني ✓" : (lockedFree ? "مغلق (خصم 5%)" : "جعله مجاني");
+        btnFreeInst.disabled = lockedFree;
+        btnFreeInst.textContent = quoteDraft.freeInstall ? "مجاني ✓" : (lockedFree ? "مغلق (>4%)" : "جعله مجاني");
         btnFreeInst.className = quoteDraft.freeInstall
           ? "px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-600 text-white"
           : "px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-300 bg-white text-slate-600 disabled:opacity-40";
@@ -8266,11 +8411,32 @@ notify pgrst, 'reload schema';</pre>
       });
 
       document.getElementById("btn-add-unit").addEventListener("click", () => {
+        const counts = getContractOfferCounts(draft.items);
+        let chosenTier = draft.pricingTier || "normal";
+        const chosenTierObj = getTierObj(chosenTier);
+        if (chosenTierObj?.type === "bogo" && counts.offer1Left <= 0) {
+          showToast("عرض (1+1) متاح مرة واحدة فقط في العقد — اختر خصم 2,000 ج أو نورمال", "warning");
+          return;
+        }
+        if ((chosenTier === "offer2" || chosenTierObj?.type === "discount_fixed") && counts.offer2Left <= 0) {
+          showToast("عرض خصم 2,000 ج متاح لوحدتين فقط في العقد — الباقي نورمال فقط", "warning");
+          return;
+        }
+        const bSel = document.getElementById("bogo-second-unit-select");
+        const bogoSecondKey = (chosenTierObj?.type === "bogo" && bSel) ? (bSel.value || "same") : "same";
+        let bogoSecondLabel = "";
+        if (chosenTierObj?.type === "bogo" && bogoSecondKey !== "same") {
+          const optObj = getBogoSecondUnitOptions().find(o => o.key === bogoSecondKey);
+          bogoSecondLabel = optObj ? optObj.label : "";
+        }
         const colorObj = config.colors[builderUnit.colorIndex] || config.colors[0];
         const sizeObj = config.units[builderUnit.size];
         const vObj = sizeObj?.variants?.[builderUnit.variant];
         const newItem = {
           uid: `U-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          itemTier: chosenTier,
+          bogoSecondKey,
+          bogoSecondLabel,
           productType: builderUnit.productType || "unit",
           bodyFinish: builderUnit.bodyFinish || "white",
           cabinetId: builderUnit.cabinetId,
@@ -8294,29 +8460,28 @@ notify pgrst, 'reload schema';</pre>
           selectedAddons: { ...builderUnit.selectedAddons },
           notes: builderUnit.notes.trim()
         };
-        if (draft.pricingTier === "normal") {
-          const pInput = document.getElementById("input-unit-custom-price");
-          const rInput = document.getElementById("input-unit-price-reason");
-          const officialTotal = calculateUnitBasePrice(newItem, "normal") + calculateAddonsTotal(newItem.selectedAddons);
-          const customVal = Number(pInput?.value);
-          const reasonVal = (rInput?.value || "").trim();
-          if (Number.isFinite(customVal) && customVal > 0 && Math.round(customVal) !== officialTotal) {
-            const roundedCustom = Math.round(customVal);
-            if (roundedCustom < officialTotal && !reasonVal) {
-              showToast("يرجى كتابة سبب التخفيض لأحمد صفوت قبل إضافة الوحدة (لن يظهر للعميل)", "error");
-              if (rInput) rInput.focus();
-              return;
-            }
-            newItem.customUnitTotal = roundedCustom;
-            newItem.officialUnitTotal = officialTotal;
-            newItem.priceChangeReason = reasonVal;
-            if (roundedCustom < officialTotal) {
-              draft.approvalStatus = "pending";
-            }
+        const pInput = document.getElementById("input-unit-custom-price");
+        const rInput = document.getElementById("input-unit-price-reason");
+        const officialTotal = getEffectiveItemTotal(newItem, chosenTier).official;
+        const customVal = Number(pInput?.value);
+        const reasonVal = (rInput?.value || "").trim();
+        if (Number.isFinite(customVal) && customVal > 0 && Math.round(customVal) !== officialTotal) {
+          const roundedCustom = Math.round(customVal);
+          if (roundedCustom < officialTotal && !reasonVal) {
+            showToast("يرجى كتابة سبب التخفيض لأحمد صفوت قبل إضافة الوحدة (لن يظهر للعميل)", "error");
+            if (rInput) rInput.focus();
+            return;
           }
-          if (pInput) pInput.value = "";
-          if (rInput) rInput.value = "";
+          newItem.customUnitTotal = roundedCustom;
+          newItem.officialUnitTotal = officialTotal;
+          newItem.priceChangeReason = reasonVal;
+          if (roundedCustom < officialTotal) {
+            draft.approvalStatus = "pending";
+          }
         }
+        if (pInput) pInput.value = "";
+        if (rInput) rInput.value = "";
+        if (bSel) bSel.value = "same";
         draft.items.push(newItem);
         builderUnit.selectedAddons = {};
         builderUnit.notes = "";
@@ -8327,26 +8492,14 @@ notify pgrst, 'reload schema';</pre>
           : "تمت إضافة الوحدة إلى العقد بنجاح");
       });
 
-      document.getElementById("chk-include-shipping").addEventListener("change", e => {
-        draft.includeShipping = e.target.checked;
-        if (!draft.includeShipping) draft.freeShipping = false;
-        renderDiscountAndSummary();
-      });
-
-      document.getElementById("chk-include-install").addEventListener("change", e => {
-        draft.includeInstall = e.target.checked;
-        if (!draft.includeInstall) draft.freeInstall = false;
-        renderDiscountAndSummary();
-      });
-
       document.getElementById("btn-free-shipping").addEventListener("click", () => {
-        if (draft.discountPercent === 5) return;
+        if (draft.discountPercent > 4) return;
         draft.freeShipping = !draft.freeShipping;
         renderDiscountAndSummary();
       });
 
       document.getElementById("btn-free-install").addEventListener("click", () => {
-        if (draft.discountPercent === 5) return;
+        if (draft.discountPercent > 4) return;
         draft.freeInstall = !draft.freeInstall;
         renderDiscountAndSummary();
       });
@@ -8895,9 +9048,10 @@ notify pgrst, 'reload schema';</pre>
       document.querySelectorAll(".qt-disc-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           quoteDraft.discountPercent = Number(btn.dataset.qtDisc) || 0;
-          if (quoteDraft.discountPercent === 5) {
+          if (quoteDraft.discountPercent > 4) {
             quoteDraft.freeShipping = false;
             quoteDraft.freeInstall = false;
+            showToast("تم إلغاء الشحن/التركيب المجاني تلقائياً لأن الخصم أكبر من 4%", "warning");
           }
           updateQuoteControlsUI();
           renderQuoteItemsList();
@@ -8905,23 +9059,13 @@ notify pgrst, 'reload schema';</pre>
         });
       });
 
-      document.getElementById("qt-include-shipping")?.addEventListener("change", (e) => {
-        quoteDraft.includeShipping = e.target.checked;
-        if (!e.target.checked) quoteDraft.freeShipping = false;
-        updateQuoteControlsUI(); renderQuoteItemsList(); renderQuotePreview();
-      });
-      document.getElementById("qt-include-install")?.addEventListener("change", (e) => {
-        quoteDraft.includeInstall = e.target.checked;
-        if (!e.target.checked) quoteDraft.freeInstall = false;
-        updateQuoteControlsUI(); renderQuoteItemsList(); renderQuotePreview();
-      });
       document.getElementById("btn-qt-free-shipping")?.addEventListener("click", () => {
-        if (quoteDraft.discountPercent === 5) return;
+        if (quoteDraft.discountPercent > 4) return;
         quoteDraft.freeShipping = !quoteDraft.freeShipping;
         updateQuoteControlsUI(); renderQuoteItemsList(); renderQuotePreview();
       });
       document.getElementById("btn-qt-free-install")?.addEventListener("click", () => {
-        if (quoteDraft.discountPercent === 5) return;
+        if (quoteDraft.discountPercent > 4) return;
         quoteDraft.freeInstall = !quoteDraft.freeInstall;
         updateQuoteControlsUI(); renderQuoteItemsList(); renderQuotePreview();
       });
