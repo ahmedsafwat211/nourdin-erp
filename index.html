@@ -1035,7 +1035,7 @@
               <i data-lucide="user-plus" class="w-4 h-4"></i>
             </span>
             <div>
-              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v9)</span></h2>
+              <h2 id="crm-form-title" class="text-base font-extrabold text-ink-900">تسجيل عميل جديد (متابعة المبيعات — نبهان ورجب) <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full mr-1">تحديث 23-12 (v10)</span></h2>
               <p class="text-xs text-slate-500">سجّل رقم العميل وتفاصيل المكالمة وحالته ليظهر تلقائياً في تقرير المبيعات</p>
             </div>
           </div>
@@ -5641,7 +5641,6 @@ notify pgrst, 'reload schema';</pre>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${statusBadgeHtml}
-            ${returning.length > 0 ? `<button type="button" id="btn-toggle-wa-returning" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black shadow-sm cursor-pointer transition-all">🔄 ${returning.length} عميل قديم بعت رسالة جديدة — ${waReturningDrawerOpen ? "إخفاء ▲" : "تحديث ▼"}</button>` : ""}
             ${(() => {
               const dupGroups = getCrmDuplicatesReport();
               return dupGroups.length > 0
@@ -5746,7 +5745,7 @@ notify pgrst, 'reload schema';</pre>
         </div>
       ` : "";
 
-      const returningDrawerHtml = (waReturningDrawerOpen && returning.length > 0) ? `
+      const returningDrawerHtml = false ? `
         <div class="mt-2 bg-white rounded-2xl border-2 border-sky-400 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -5803,20 +5802,26 @@ notify pgrst, 'reload schema';</pre>
             ${registeredList.map(({ item, lead }) => {
               const phoneIsReal = hasRealPhone({ phone: item.phone });
               const last4 = extractLast4Digits(item.phone) || extractLast4Digits(lead.phone) || extractLast4Digits(item.name);
-              const timeLabel = item.receivedAt ? String(item.receivedAt).slice(0, 16).replace("T", " ") : "";
+              const msgTime = formatArabicDateTime(item.receivedAt, "");
+              const stLabel = (CRM_STATUS_META[lead.status] || CRM_STATUS_META.followup).label;
+              const recMs = item.receivedAt ? new Date(item.receivedAt).getTime() : 0;
+              const updMs = new Date(lead.updatedAt || lead.lastContactAt || (lead.date ? `${lead.date}T00:00:00` : 0)).getTime() || 0;
+              const isNewMsg = recMs > 0 && recMs > (updMs + 60000);
               return `
-                <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="p-3 rounded-xl ${isNewMsg ? "bg-sky-50/60 border-sky-300" : "bg-emerald-50/50 border-emerald-200"} border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div class="space-y-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${last4 ? `<span dir="ltr" class="text-xs font-mono font-black bg-amber-100 text-amber-950 border border-amber-300 px-2 py-0.5 rounded">آخر 4 أرقام: ${esc(last4)}</span>` : ""}
                       <span class="text-sm font-extrabold text-ink-900">${esc(lead.name || item.name || "عميل واتساب")}</span>
                       ${phoneIsReal ? `<span dir="ltr" class="text-xs font-mono font-bold bg-slate-200 text-ink-900 px-2 py-0.5 rounded">${esc(item.phone)}</span>` : ""}
-                      <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">مع: ${esc(lead.rep || "غير محدد")}</span>
-                      ${timeLabel ? `<span dir="ltr" class="text-[10px] font-bold text-slate-500">${esc(timeLabel)}</span>` : ""}
+                      <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">المسئول: ${esc(lead.salesRep || "غير محدد")}</span>
+                      <span class="text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${esc(stLabel)}</span>
+                      ${isNewMsg ? `<span class="text-[10px] font-black bg-sky-600 text-white px-2 py-0.5 rounded-full">💬 رسالة جديدة بعد آخر تعديل</span>` : ""}
+                      ${msgTime ? `<span dir="ltr" class="text-[10px] font-bold text-slate-500">${esc(msgTime)}</span>` : ""}
                     </div>
                     ${item.message ? `<p class="text-[11px] font-bold text-slate-600 truncate">💬 ${esc(item.message)}</p>` : ""}
                   </div>
-                  <button type="button" data-wa-reg-open="${esc(lead.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">✏️ فتح الكارت</button>
+                  <button type="button" data-wa-reg-open="${esc(lead.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">✏️ فتح الكارت للتعديل</button>
                 </div>
               `;
             }).join("")}
@@ -5840,7 +5845,8 @@ notify pgrst, 'reload schema';</pre>
       box.querySelectorAll("[data-wa-reg-open]").forEach(btn => {
         btn.addEventListener("click", () => {
           const lid = btn.getAttribute("data-wa-reg-open");
-          if (typeof openCrmEdit === "function" && lid) openCrmEdit(lid);
+          const lead = crmLeads.find(x => x.id === lid);
+          if (lead && typeof populateCrmFormForEdit === "function") populateCrmFormForEdit(lead, false);
         });
       });
       document.getElementById("btn-refresh-auto-inbox")?.addEventListener("click", () => cloudPullAll(false));
