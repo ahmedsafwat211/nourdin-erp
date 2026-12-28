@@ -810,6 +810,40 @@
           </button>
         </div>
 
+        <!-- Real profit report -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-2">كسبت كام من اللي اتباع</h3>
+            <div id="profitSoldBox" class="text-sm"></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-2">البضاعة اللي لسه في المخزن</h3>
+            <div id="profitStockBox" class="text-sm"></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900">فواتير الشراء ونقل كل فاتورة</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead class="bg-slate-900 text-white text-xs">
+                <tr>
+                  <th class="px-3 py-3">التاريخ</th>
+                  <th class="px-3 py-3">الفاتورة</th>
+                  <th class="px-3 py-3 text-center">الألواح</th>
+                  <th class="px-3 py-3">جايبها بكام</th>
+                  <th class="px-3 py-3">النقل</th>
+                  <th class="px-3 py-3">الإجمالي بالنقل</th>
+                  <th class="px-3 py-3">نقل اللوح</th>
+                </tr>
+              </thead>
+              <tbody id="profitPurchBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="profitPurchFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200"></tfoot>
+            </table>
+          </div>
+        </div>
+
         <!-- Admin Profit & Cost KPIs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div class="bg-slate-900 text-white rounded-xl border border-slate-700 p-4 shadow-sm sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-4">
@@ -853,7 +887,7 @@
           <div class="bg-amber-50 rounded-xl border border-amber-200 p-4 shadow-sm">
             <div class="text-xs text-amber-900 font-bold">صافي المصروفات والعمولات المخصومة</div>
             <div id="adminKpiExpComm" class="text-2xl font-bold text-rose-700 mt-1">0.00 ج.م</div>
-            <div class="text-xs text-slate-600 mt-1">مصروفات التشغيل + عمولات السيلز المستحقة</div>
+            <div class="text-xs text-slate-600 mt-1">النقل + الدعاية + باقي المصروفات + العمولات المستحقة</div>
           </div>
         </div>
 
@@ -1356,13 +1390,13 @@
 
   <!-- New Purchase Modal -->
   <div id="purchaseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">تسجيل فاتورة مشتريات / توريد</h3>
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">تسجيل فاتورة مشتريات / توريد (بالأصناف)</h3>
         <button type="button" data-close-modal="purchaseModal" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="purchaseForm" class="p-5 space-y-3 text-sm">
-        <div class="grid grid-cols-2 gap-3">
+      <form id="purchaseForm" class="p-5 space-y-4 text-sm overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">التاريخ</label>
             <input id="purchDate" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
@@ -1371,35 +1405,43 @@
             <label class="block text-xs font-medium text-slate-600 mb-1">رقم الفاتورة</label>
             <input id="purchInvNo" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">المورد</label>
             <input id="purchSupplier" type="text" value="كيميت بانلز" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">عدد الألواح</label>
-            <input id="purchBoards" type="number" min="1" value="20" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">أصناف الفاتورة</span>
+            <button type="button" id="btnAddPurchLine" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة صنف</span>
+            </button>
+          </div>
+          <div id="purchLinesContainer" class="space-y-2"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200 text-xs">
+            <div><span class="block text-slate-500">عدد الألواح</span><strong id="purchBoardsPreview" class="text-slate-900">0 لوح</strong></div>
+            <div><span class="block text-slate-500">بسعر البيع الحالي</span><strong id="purchGrossPreview" class="text-slate-900">0.00 ج.م</strong></div>
+            <div><span class="block text-slate-500">الخصم (محسوب تلقائياً)</span><strong id="purchDiscountPreview" class="text-emerald-700">0%</strong></div>
+            <div><span class="block text-slate-500">إجمالي الفاتورة</span><strong id="purchNetPreview" class="text-base text-amber-800">0.00 ج.م</strong></div>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">الإجمالي قبل الخصم</label>
-            <input id="purchGross" type="number" step="0.01" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">نسبة الخصم %</label>
-            <input id="purchDiscountPct" type="number" step="0.1" value="12" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-          </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">المدفوع (ج.م)</label>
-            <input id="purchPaid" type="number" step="0.01" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <input id="purchPaid" type="number" step="0.01" min="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">تكلفة نقل الفاتورة (ج.م — اختياري)</label>
+            <input id="purchShippingCost" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">تكلفة نقل الفاتورة (ج.م — اختياري)</label>
-          <input id="purchShippingCost" type="number" step="0.01" min="0" value="0" placeholder="مثال: 1500 (يُسجل تلقائياً في المصروفات)" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-        </div>
+        <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5 text-xs text-amber-950 cursor-pointer">
+          <input id="purchAddStock" type="checkbox" checked class="rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
+          <span class="font-medium">إضافة الكميات للمخزن وتحديث متوسط التكلفة (شيل العلامة لو الألواح دي متسجلة في المخزن قبل كده)</span>
+        </label>
         <label class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2.5 text-xs text-emerald-950 cursor-pointer">
           <input id="purchIsCapital" type="checkbox" checked class="rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500" />
           <span class="font-medium">تمويل هذه الفاتورة وتكلفة النقل من <strong>رأس مال المشروع</strong> (تمويل شخصي خارج الخزنة — لا يخصم بالسالب من الخزنة)</span>
@@ -1410,12 +1452,11 @@
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" data-close-modal="purchaseModal" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700">إلغاء</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium">حفظ الفاتورة</button>
+          <button id="purchSubmitBtn" type="submit" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium disabled:opacity-60 disabled:cursor-not-allowed">حفظ الفاتورة</button>
         </div>
       </form>
     </div>
   </div>
-
   <!-- New Cashbox Transaction Modal -->
   <div id="cashModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
@@ -1903,6 +1944,45 @@ NOTIFY pgrst, 'reload schema';`;
       return { target, teamSold, targetMet, reps, totalEarned, totalProjected };
     }
 
+    const TRANSPORT_CATEGORY = 'نقل وتوريد ألواح';
+    const MARKETING_CATEGORY = 'دعاية وتسويق';
+    // Transport of the two founding invoices was booked as capital, not as an expense row.
+    // It is a real cost, so it is counted here (once) without touching the stored data.
+    const FOUNDING_TRANSPORT = { '19372': 3200, '20240': 3200 };
+
+    function computeProfit() {
+      const sum = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);
+      const revenue = sum(state.sales, r => Number(r.qty) * Number(r.unit_price));
+      const cogs = sum(state.sales, r => Number(r.qty) * Number(r.unit_cost));
+      const soldBoards = sum(state.sales, r => Number(r.qty) || 0);
+      const recordedExpenses = sum(state.expenses, e => Number(e.amount) || 0);
+      const transportRows = state.expenses.filter(e => e.category === TRANSPORT_CATEGORY);
+      const marketing = sum(state.expenses.filter(e => e.category === MARKETING_CATEGORY), e => Number(e.amount) || 0);
+
+      const purchases = state.purchases.map(p => {
+        const no = String(p.invoice_no);
+        const own = transportRows.filter(e => String(e.related_invoice || '').trim() === no);
+        const founding = own.length === 0 ? (FOUNDING_TRANSPORT[no] || 0) : 0;
+        return { ...p, founding, transport: founding + sum(own, e => Number(e.amount) || 0) };
+      });
+      const foundingTransport = sum(purchases, p => p.founding);
+      const transport = sum(transportRows, e => Number(e.amount) || 0) + foundingTransport;
+      const otherTransport = transport - sum(purchases, p => p.transport);
+      const otherExpenses = recordedExpenses + foundingTransport - transport - marketing;
+      const commissions = computeCommissions().totalEarned;
+      const grossProfit = revenue - cogs;
+      const afterTransportMarketing = grossProfit - transport - marketing;
+      const netProfit = afterTransportMarketing - otherExpenses - commissions;
+
+      const stockBoards = sum(state.inventory, getCurrentStock);
+      const stockCost = sum(state.inventory, i => getCurrentStock(i) * (Number(i.net_cost) || 0));
+      const stockSale = sum(state.inventory, i => getCurrentStock(i) * (Number(i.list_price) || 0));
+      return {
+        revenue, cogs, soldBoards, grossProfit, transport, foundingTransport, otherTransport, marketing,
+        otherExpenses, commissions, afterTransportMarketing, netProfit, purchases, stockBoards, stockCost, stockSale
+      };
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
@@ -1952,7 +2032,7 @@ NOTIFY pgrst, 'reload schema';`;
 
       const totalExpenses = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const comm = computeCommissions();
-      const netProfit = grossProfit - totalExpenses - comm.totalEarned;
+      const netProfit = computeProfit().netProfit;
       const netMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
 
       const receivables = state.sales
@@ -1975,7 +2055,7 @@ NOTIFY pgrst, 'reload schema';`;
       const profitEl = document.getElementById('kpiProfit');
       profitEl.textContent = fmtMoney(netProfit);
       profitEl.className = `text-2xl font-bold ${netProfit < 0 ? 'text-rose-700' : 'text-emerald-700'}`;
-      document.getElementById('kpiMarginSub').textContent = `صافي الهامش: ${netMargin.toFixed(1)}% (بعد المصروفات والعمولات)`;
+      document.getElementById('kpiMarginSub').textContent = `صافي الهامش: ${netMargin.toFixed(1)}% (بعد النقل والدعاية والمصروفات والعمولات)`;
 
       document.getElementById('kpiTargetLabel').textContent = `تحقيق تارجت السيلز (${comm.target} لوح)`;
       document.getElementById('kpiTargetPct').textContent = `${targetPct.toFixed(1)}%`;
@@ -2073,7 +2153,7 @@ NOTIFY pgrst, 'reload schema';`;
         .filter(e => e.category === 'نقل وتوريد ألواح')
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const comm = computeCommissions();
-      const netProfit = grossProfit - totalExp - comm.totalEarned;
+      const netProfit = computeProfit().netProfit;
       const netMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
 
       document.getElementById('expGrossProfit').textContent = fmtMoney(grossProfit);
@@ -2192,15 +2272,81 @@ NOTIFY pgrst, 'reload schema';`;
       try { return localStorage.getItem('nourdin_admin_pin') || '2026'; } catch (e) { return '2026'; }
     }
 
-    function renderAdminPanel() {
-      const revenue = state.sales.reduce((s, r) => s + (Number(r.qty) * Number(r.unit_price)), 0);
-      const totalCost = state.sales.reduce((s, r) => s + (Number(r.qty) * Number(r.unit_cost)), 0);
-      const grossProfit = revenue - totalCost;
-      const totalExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const comm = computeCommissions();
-      const netProfit = grossProfit - totalExp - comm.totalEarned;
-      const invValue = state.inventory.reduce((s, i) => s + (getCurrentStock(i) * (Number(i.net_cost) || 0)), 0);
+    function renderProfitReport(pr) {
+      const line = (label, val, opts = {}) => `<div class="flex items-baseline justify-between gap-3 py-2 ${opts.total ? 'border-t border-slate-300 font-bold text-slate-900' : 'text-slate-700'}">
+          <span>${label}${opts.hint ? `<span class="block text-[11px] font-normal text-slate-500">${opts.hint}</span>` : ''}</span>
+          <span class="whitespace-nowrap font-bold ${opts.cls || ''}">${opts.minus && val !== 0 ? '− ' : ''}${fmtMoney(val)}</span>
+        </div>`;
+      const tone = v => v < 0 ? 'text-rose-700' : 'text-emerald-700';
+      const pct = (v, base) => base > 0 ? `${((v / base) * 100).toFixed(1)}%` : '0.0%';
 
+      document.getElementById('profitSoldBox').innerHTML =
+        `<table class="w-full text-right mb-2">
+          <thead class="text-xs text-slate-500">
+            <tr><th class="py-2 font-medium">${pr.soldBoards} لوح اتباعوا</th><th class="py-2 px-2 font-bold">قبل خصم النقل</th><th class="py-2 px-2 font-bold">بعد خصم النقل</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="py-2 text-slate-700">اتباعت بكام</td><td class="py-2 px-2 font-bold whitespace-nowrap">${fmtMoney(pr.revenue)}</td><td class="py-2 px-2 font-bold whitespace-nowrap">${fmtMoney(pr.revenue)}</td></tr>
+            <tr><td class="py-2 text-slate-700">التكلفة</td><td class="py-2 px-2 font-bold whitespace-nowrap text-rose-700">${fmtMoney(pr.cogs)}</td><td class="py-2 px-2 font-bold whitespace-nowrap text-rose-700">${fmtMoney(pr.cogs + pr.transport)}</td></tr>
+            <tr class="bg-slate-50"><td class="py-2 font-bold text-slate-900">الربح</td><td class="py-2 px-2 font-bold whitespace-nowrap ${tone(pr.grossProfit)}">${fmtMoney(pr.grossProfit)}</td><td class="py-2 px-2 font-bold whitespace-nowrap ${tone(pr.grossProfit - pr.transport)}">${fmtMoney(pr.grossProfit - pr.transport)}</td></tr>
+          </tbody>
+        </table>
+        <p class="text-[11px] text-slate-500 mb-2">النقل: ${fmtMoney(pr.transport)}${pr.foundingTransport > 0 ? ` (منها ${fmtMoney(pr.foundingTransport)} نقل الفاتورتين الأساسيتين)` : ''}</p>` +
+        line('الدعاية', pr.marketing, { minus: true, cls: 'text-rose-700' }) +
+        line('الربح بعد النقل والدعاية', pr.afterTransportMarketing, { total: true, cls: tone(pr.afterTransportMarketing) }) +
+        line('مصروفات تانية (إيجار، رواتب، ...)', pr.otherExpenses, { minus: true, cls: 'text-rose-700' }) +
+        line('عمولات السيلز المستحقة', pr.commissions, { minus: true, cls: 'text-rose-700' }) +
+        `<div class="flex items-baseline justify-between gap-3 mt-2 rounded-lg px-3 py-3 ${pr.netProfit < 0 ? 'bg-rose-50' : 'bg-emerald-50'}">
+          <span class="font-bold text-slate-900">صافي الربح (${pct(pr.netProfit, pr.revenue)} من المبيعات)</span>
+          <span class="text-xl font-bold whitespace-nowrap ${tone(pr.netProfit)}">${fmtMoney(pr.netProfit)}</span>
+        </div>`;
+
+      const expected = pr.stockSale - pr.stockCost;
+      document.getElementById('profitStockBox').innerHTML =
+        line(`هتتباع بكام (${pr.stockBoards} لوح)`, pr.stockSale, { hint: 'بأسعار البيع الموجودة حالياً' }) +
+        line('جايبها بكام', pr.stockCost, { minus: true, cls: 'text-rose-700' }) +
+        line(`الربح المتوقع لو اتباعت كلها (${pct(expected, pr.stockSale)})`, expected, { total: true, cls: tone(expected) });
+
+      let sNet = 0, sTr = 0, sBoards = 0;
+      const rows = pr.purchases.map(p => {
+        const net = Number(p.net_total) || 0, boards = Number(p.boards_count) || 0;
+        sNet += net; sTr += p.transport; sBoards += boards;
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 whitespace-nowrap">${p.purchase_date}</td>
+          <td class="px-3 py-2.5 font-mono font-bold">#${p.invoice_no}</td>
+          <td class="px-3 py-2.5 text-center font-bold">${boards}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${fmtMoney(net)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap text-rose-700 font-medium">${fmtMoney(p.transport)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap font-bold">${fmtMoney(net + p.transport)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap text-slate-600">${boards > 0 ? fmtMoney(p.transport / boards) : '-'}</td>
+        </tr>`;
+      });
+      if (Math.abs(pr.otherTransport) > 0.005) {
+        sTr += pr.otherTransport;
+        rows.push(`<tr class="hover:bg-slate-50">
+          <td colspan="4" class="px-3 py-2.5 text-slate-600">نقل غير مرتبط بفاتورة توريد</td>
+          <td class="px-3 py-2.5 whitespace-nowrap text-rose-700 font-medium">${fmtMoney(pr.otherTransport)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap font-bold">${fmtMoney(pr.otherTransport)}</td>
+          <td class="px-3 py-2.5">-</td>
+        </tr>`);
+      }
+      document.getElementById('profitPurchBody').innerHTML = rows.join('');
+      document.getElementById('profitPurchFoot').innerHTML = `<tr>
+        <td colspan="2" class="px-3 py-3">الإجمالي (${pr.purchases.length} فاتورة)</td>
+        <td class="px-3 py-3 text-center">${sBoards}</td>
+        <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sNet)}</td>
+        <td class="px-3 py-3 whitespace-nowrap text-rose-700">${fmtMoney(sTr)}</td>
+        <td class="px-3 py-3 whitespace-nowrap">${fmtMoney(sNet + sTr)}</td>
+        <td></td>
+      </tr>`;
+    }
+
+    function renderAdminPanel() {
+      const pr = computeProfit();
+      const revenue = pr.revenue;
+      const totalCost = pr.cogs;
+      const invValue = pr.stockCost;
+      renderProfitReport(pr);
       const cashBal = state.cashbox.reduce((s, c) => s + (Number(c.amount_in) || 0) - (Number(c.amount_out) || 0), 0);
       const extraCap = state.cashbox
         .filter(c => /رأس مال|افتتاحي|تمويل/.test(String(c.tx_type || '')) && String(c.party_code || '') !== 'CAP-FIXED')
@@ -2214,7 +2360,7 @@ NOTIFY pgrst, 'reload schema';`;
       const cogsEl = document.getElementById('adminKpiCogs');
       if (cogsEl) cogsEl.textContent = fmtMoney(totalCost);
       const ecEl = document.getElementById('adminKpiExpComm');
-      if (ecEl) ecEl.textContent = fmtMoney(totalExp + comm.totalEarned);
+      if (ecEl) ecEl.textContent = fmtMoney(pr.transport + pr.marketing + pr.otherExpenses + pr.commissions);
 
       // Admin SKU Cost & Margin Table
       const costBody = document.getElementById('adminCostTableBody');
@@ -2455,6 +2601,12 @@ NOTIFY pgrst, 'reload schema';`;
         sumPaid += Number(p.paid_amount) || 0;
         sumRem += rem;
         sumBoards += Number(p.boards_count) || 0;
+        const parsed = parsePurchaseNotes(p.notes);
+        const linesHtml = parsed.lines.length === 0 ? '' : `<details class="mt-1">
+          <summary class="cursor-pointer text-amber-700 font-medium whitespace-nowrap">عرض الأصناف (${parsed.lines.length})</summary>
+          <ul class="mt-1 space-y-0.5 text-xs whitespace-nowrap">${parsed.lines.map(l =>
+            `<li><span class="font-mono font-bold">${l.sku}</span> × ${l.qty}${isAdminUnlocked ? ` — ${fmtMoney(l.price)}` : ''}</li>`).join('')}</ul>
+        </details>`;
         return `<tr class="hover:bg-slate-50">
           <td class="px-3 py-2.5 whitespace-nowrap">${p.purchase_date}</td>
           <td class="px-3 py-2.5 font-mono font-bold">#${p.invoice_no}</td>
@@ -2466,7 +2618,7 @@ NOTIFY pgrst, 'reload schema';`;
           <td class="px-3 py-2.5 whitespace-nowrap ${rem > 0 ? 'text-rose-700 font-bold' : ''}">${fmtMoney(rem)}</td>
           <td class="px-3 py-2.5 text-center font-bold">${p.boards_count}</td>
           <td class="px-3 py-2.5 whitespace-nowrap">${p.payment_method}</td>
-          <td class="px-3 py-2.5 text-slate-600">${p.notes || ''}</td>
+          <td class="px-3 py-2.5 text-slate-600">${parsed.text}${linesHtml}</td>
           <td class="px-3 py-2.5 text-center">
             <button type="button" data-cancel-purch="${p.id != null ? p.id : ''}" data-purch-inv="${p.invoice_no}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition" title="إلغاء وحذف فاتورة المشتريات">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -3502,92 +3654,311 @@ NOTIFY pgrst, 'reload schema';`;
       closeModal('customerModal');
     }
 
+    // Invoice lines are kept inside the purchase notes, so no database change is needed:
+    //   [[وارد: SKU*qty@price#oldCost>newCost; ...]]  -> quantities were added to stock
+    //   [[بنود: SKU*qty@price; ...]]                  -> lines recorded only
+    const PURCH_LINES_RE = /\s*\[\[(وارد|بنود): ([^\]]*)\]\]/;
+
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+    function parsePurchaseNotes(notes) {
+      const raw = String(notes || '');
+      const m = raw.match(PURCH_LINES_RE);
+      if (!m) return { text: raw, stocked: false, lines: [] };
+      const lines = m[2].split(';').map(part => {
+        const p = part.trim().match(/^(.+)\*([\d.]+)@([\d.]+)(?:#([\d.]+)>([\d.]+))?$/);
+        return p ? {
+          sku: p[1], qty: Number(p[2]), price: Number(p[3]),
+          oldCost: p[4] === undefined ? null : Number(p[4]),
+          newCost: p[5] === undefined ? null : Number(p[5])
+        } : null;
+      }).filter(Boolean);
+      return { text: raw.replace(PURCH_LINES_RE, '').trim(), stocked: m[1] === 'وارد', lines };
+    }
+
+    function buildPurchaseNotes(text, lines, stocked) {
+      const body = lines.map(l => `${l.sku}*${l.qty}@${l.price}${stocked ? `#${l.oldCost}>${l.newCost}` : ''}`).join('; ');
+      return `${text} [[${stocked ? 'وارد' : 'بنود'}: ${body}]]`.trim();
+    }
+
+    function addPurchaseLineRow() {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'purch-line-row bg-white border border-slate-200 rounded-lg p-2.5 grid grid-cols-2 sm:grid-cols-12 gap-2 items-end';
+      rowEl.innerHTML = `
+        <div class="col-span-2 sm:col-span-5">
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">الكود</label>
+          <select required class="purch-line-sku w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs">
+            <option value="">اختر الكود...</option>
+            ${state.inventory.map(i => `<option value="${i.sku}">${i.name.startsWith(i.sku) ? i.name : i.sku + ' — ' + i.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">العدد (لوح)</label>
+          <input type="number" min="1" step="1" required class="purch-line-qty w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">السعر النهائي للوح</label>
+          <input type="number" min="0.01" step="0.01" required class="purch-line-price w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs" />
+        </div>
+        <div class="sm:col-span-2 text-xs">
+          <div class="purch-line-total font-bold text-amber-800">0.00 ج.م</div>
+          <div class="purch-line-disc text-[11px] text-slate-500 mt-0.5"></div>
+        </div>
+        <div class="sm:col-span-1 text-left">
+          <button type="button" class="purch-line-remove px-2 py-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+        </div>`;
+      document.getElementById('purchLinesContainer').appendChild(rowEl);
+      return rowEl;
+    }
+
+    function getPurchaseLines() {
+      return Array.from(document.querySelectorAll('#purchLinesContainer .purch-line-row')).map(rowEl => {
+        const sku = rowEl.querySelector('.purch-line-sku').value;
+        const item = state.inventory.find(i => i.sku === sku);
+        return {
+          rowEl, sku,
+          qty: Number(rowEl.querySelector('.purch-line-qty').value) || 0,
+          price: Number(rowEl.querySelector('.purch-line-price').value) || 0,
+          listPrice: item ? Number(item.list_price) || 0 : 0
+        };
+      });
+    }
+
+    function computePurchaseTotals(lines) {
+      const boards = lines.reduce((s, l) => s + l.qty, 0);
+      const net = round2(lines.reduce((s, l) => s + l.qty * l.price, 0));
+      // Gross = same boards at the current selling price; never below what was actually paid
+      const gross = Math.max(net, round2(lines.reduce((s, l) => s + l.qty * l.listPrice, 0)));
+      const discountPct = gross > 0 ? round2((1 - net / gross) * 100) : 0;
+      return { boards, net, gross, discountPct };
+    }
+
+    function updatePurchasePreview() {
+      const lines = getPurchaseLines();
+      lines.forEach(l => {
+        l.rowEl.querySelector('.purch-line-total').textContent = fmtMoney(l.qty * l.price);
+        const discEl = l.rowEl.querySelector('.purch-line-disc');
+        const above = l.listPrice > 0 && l.price > l.listPrice;
+        discEl.className = `purch-line-disc text-[11px] mt-0.5 ${above ? 'text-rose-700 font-bold' : 'text-slate-500'}`;
+        if (!l.sku) discEl.textContent = '';
+        else if (above) discEl.textContent = `أعلى من سعر البيع (${l.listPrice})`;
+        else if (l.price > 0 && l.listPrice > 0) discEl.textContent = `خصم ${round2((1 - l.price / l.listPrice) * 100)}% من ${l.listPrice}`;
+        else discEl.textContent = `سعر البيع: ${l.listPrice}`;
+      });
+      const tot = computePurchaseTotals(lines.filter(l => l.sku));
+      document.getElementById('purchBoardsPreview').textContent = `${tot.boards} لوح`;
+      document.getElementById('purchGrossPreview').textContent = fmtMoney(tot.gross);
+      document.getElementById('purchDiscountPreview').textContent = `${tot.discountPct}%`;
+      document.getElementById('purchNetPreview').textContent = fmtMoney(tot.net);
+      const paidEl = document.getElementById('purchPaid');
+      if (!paidEl.dataset.manual) paidEl.value = tot.net || '';
+    }
+
+    function openPurchaseModal() {
+      document.getElementById('purchaseForm').reset();
+      document.getElementById('purchDate').value = todayISO();
+      document.getElementById('purchPaid').dataset.manual = '';
+      document.getElementById('purchLinesContainer').innerHTML = '';
+      addPurchaseLineRow();
+      updatePurchasePreview();
+      openModal('purchaseModal');
+    }
+
+    function purchaseShippingDesc(p) { return `نقل فاتورة توريد ${p.supplier} رقم ${p.invoice_no}`; }
+    function purchasePaymentDesc(p) { return `سداد فاتورة مشتريات ${p.supplier} رقم ${p.invoice_no}`; }
+
+    async function fetchLiveStockRow(sku) {
+      const rows = await sbFetch(`erp_inventory?sku=eq.${encodeURIComponent(sku)}&select=id,sku,opening_stock,stock_in,stock_out,net_cost`);
+      if (!Array.isArray(rows) || rows.length === 0) throw new Error(`الصنف ${sku} غير موجود في المخزن`);
+      return rows[0];
+    }
+
+    let isSavingPurchase = false;
+
     async function handleNewPurchase(e) {
       e.preventDefault();
-      const gross = Number(document.getElementById('purchGross').value) || 0;
-      const discPct = Number(document.getElementById('purchDiscountPct').value) || 0;
-      const net = gross * (1 - discPct / 100);
+      if (isSavingPurchase) return;
+
+      const rawLines = getPurchaseLines();
+      if (rawLines.length === 0 || rawLines.some(l => !l.sku || l.qty <= 0 || l.price <= 0)) {
+        showToast('كمّل الكود والعدد والسعر لكل صنف في الفاتورة');
+        return;
+      }
+      const invoice_no = document.getElementById('purchInvNo').value.trim();
+      if (state.purchases.some(p => String(p.invoice_no).trim() === invoice_no)) {
+        showToast(`فاتورة المشتريات #${invoice_no} مسجلة قبل كده`);
+        return;
+      }
+
+      const { boards, net, gross, discountPct } = computePurchaseTotals(rawLines);
       const paid = Number(document.getElementById('purchPaid').value) || 0;
       const shippingCost = Number(document.getElementById('purchShippingCost').value) || 0;
-      const isCapitalFunded = document.getElementById('purchIsCapital') && document.getElementById('purchIsCapital').checked;
+      const isCapitalFunded = document.getElementById('purchIsCapital').checked;
+      const addStock = document.getElementById('purchAddStock').checked;
+      const notesText = document.getElementById('purchNotes').value.trim();
+
+      // One stock movement per code, even if it was entered on two lines with different prices
+      const lines = [];
+      rawLines.forEach(l => {
+        const ex = lines.find(x => x.sku === l.sku);
+        if (ex) { ex.value += l.qty * l.price; ex.qty += l.qty; }
+        else lines.push({ sku: l.sku, qty: l.qty, value: l.qty * l.price });
+      });
+      lines.forEach(l => { l.price = round2(l.value / l.qty); });
+
       const row = {
         purchase_date: document.getElementById('purchDate').value,
-        invoice_no: document.getElementById('purchInvNo').value.trim(),
+        invoice_no,
         supplier: document.getElementById('purchSupplier').value.trim(),
         gross_total: gross,
-        discount_pct: discPct,
-        net_total: Number(net.toFixed(2)),
+        discount_pct: discountPct,
+        net_total: net,
         paid_amount: paid,
-        boards_count: Number(document.getElementById('purchBoards').value) || 0,
+        boards_count: boards,
         payment_method: 'تحويل بنكي',
-        notes: document.getElementById('purchNotes').value.trim()
+        notes: ''
       };
 
-      const cashRow = paid > 0 ? {
-        tx_date: row.purchase_date, tx_type: 'سداد مشتريات', party_code: 'SUP-001',
-        description: `سداد فاتورة مشتريات ${row.supplier} رقم ${row.invoice_no}`,
-        amount_in: 0, amount_out: paid, payment_method: 'تحويل بنكي', responsible: 'الإدارة المالية'
-      } : null;
-
-      const shipExpRow = shippingCost > 0 ? {
-        exp_date: row.purchase_date,
-        category: 'نقل وتوريد ألواح',
-        description: `نقل فاتورة توريد ${row.supplier} رقم ${row.invoice_no}`,
-        amount: shippingCost,
-        payment_method: 'نقدي',
-        related_invoice: row.invoice_no,
-        responsible: 'دمياطي'
-      } : null;
-
       const totalCapitalAmt = paid + shippingCost;
-      const capitalRow = (isCapitalFunded && totalCapitalAmt > 0) ? {
+      const cashRows = [];
+      if (isCapitalFunded && totalCapitalAmt > 0) cashRows.push({
         tx_date: row.purchase_date,
         tx_type: 'رأس مال / تمويل مشروع',
         party_code: 'CAP-' + row.invoice_no,
         description: `تمويل رأس مال المشروع — فاتورة ${row.supplier} رقم ${row.invoice_no}${shippingCost > 0 ? ' + نقل (' + shippingCost + ' ج.م)' : ''}`,
-        amount_in: totalCapitalAmt,
-        amount_out: 0,
-        payment_method: 'تحويل بنكي',
-        responsible: 'الإدارة / المالك'
-      } : null;
-
-      const shipCashRow = shippingCost > 0 ? {
+        amount_in: totalCapitalAmt, amount_out: 0,
+        payment_method: 'تحويل بنكي', responsible: 'الإدارة / المالك'
+      });
+      if (paid > 0) cashRows.push({
+        tx_date: row.purchase_date, tx_type: 'سداد مشتريات', party_code: 'SUP-001',
+        description: purchasePaymentDesc(row),
+        amount_in: 0, amount_out: paid, payment_method: 'تحويل بنكي', responsible: 'الإدارة المالية'
+      });
+      if (shippingCost > 0) cashRows.push({
         tx_date: row.purchase_date, tx_type: 'مصروف تشغيلي', party_code: 'INV-' + row.invoice_no,
-        description: shipExpRow.description, amount_in: 0, amount_out: shippingCost,
-        payment_method: 'نقدي', responsible: 'دمياطي'
+        description: purchaseShippingDesc(row),
+        amount_in: 0, amount_out: shippingCost, payment_method: 'نقدي', responsible: 'دمياطي'
+      });
+      const shipExpRow = shippingCost > 0 ? {
+        exp_date: row.purchase_date, category: TRANSPORT_CATEGORY,
+        description: purchaseShippingDesc(row), amount: shippingCost,
+        payment_method: 'نقدي', related_invoice: row.invoice_no, responsible: 'دمياطي'
       } : null;
 
-      if (isSupabaseLive) {
-        try {
-          await sbFetch('erp_purchases', { method: 'POST', body: JSON.stringify(row) });
-          if (capitalRow) await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(capitalRow) });
-          if (cashRow) await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(cashRow) });
-          if (shipExpRow && isExpensesTableLive) {
-            await sbFetch('erp_expenses', { method: 'POST', body: JSON.stringify(shipExpRow) });
-          }
-          if (shipCashRow) {
-            await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(shipCashRow) });
-          }
-          await syncFromSupabase();
-          showToast(isCapitalFunded
-            ? `تم تسجيل الفاتورة #${row.invoice_no} وإضافتها لرأس مال المشروع (${fmtMoney(totalCapitalAmt)})`
-            : `تم تسجيل فاتورة المشتريات #${row.invoice_no} في Supabase`);
-        } catch (err) {
-          showToast('تعذر حفظ فاتورة المشتريات في Supabase');
-        }
-      } else {
-        state.purchases.push({ id: Date.now(), ...row });
-        if (capitalRow) state.cashbox.push({ id: Date.now() + 1, ...capitalRow });
-        if (cashRow) state.cashbox.push({ id: Date.now() + 2, ...cashRow });
-        if (shipExpRow) state.expenses.unshift({ id: Date.now() + 3, ...shipExpRow });
-        if (shipCashRow) state.cashbox.push({ id: Date.now() + 4, ...shipCashRow });
-        renderAll();
-        showToast(`تم تسجيل فاتورة المشتريات #${row.invoice_no} (وضع المعاينة)`);
+      if (isSupabaseLive && shipExpRow && !isExpensesTableLive) {
+        showToast('جدول المصروفات غير متصل — لا يمكن تسجيل النقل الآن');
+        return;
       }
-      e.target.reset();
-      closeModal('purchaseModal');
+
+      const submitBtn = document.getElementById('purchSubmitBtn');
+      isSavingPurchase = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ...';
+
+      const undo = []; // steps to reverse if a later step fails
+      try {
+        if (addStock) {
+          for (const l of lines) {
+            const cur = isSupabaseLive ? await fetchLiveStockRow(l.sku) : state.inventory.find(i => i.sku === l.sku);
+            const onHand = Math.max(0, getCurrentStock(cur));
+            l.stockRow = cur;
+            l.oldIn = Number(cur.stock_in) || 0;
+            l.oldCost = Number(cur.net_cost) || 0;
+            l.newCost = round2((onHand * l.oldCost + l.value) / (onHand + l.qty));
+          }
+        }
+        row.notes = buildPurchaseNotes(notesText, lines, addStock);
+
+        if (isSupabaseLive) {
+          const post = async (table, body) => {
+            const created = await sbFetch(table, {
+              method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body)
+            });
+            const ids = (created || []).map(r => r.id);
+            undo.push(() => sbFetch(`${table}?id=in.(${ids.join(',')})`, { method: 'DELETE' }));
+          };
+          const patchStock = (l, body) => sbFetch(`erp_inventory?id=eq.${encodeURIComponent(l.stockRow.id)}`, {
+            method: 'PATCH', body: JSON.stringify(body)
+          });
+
+          await post('erp_purchases', row);
+          if (addStock) {
+            for (const l of lines) {
+              undo.push(() => patchStock(l, { stock_in: l.oldIn, net_cost: l.oldCost }));
+              await patchStock(l, { stock_in: l.oldIn + l.qty, net_cost: l.newCost });
+            }
+          }
+          if (shipExpRow) await post('erp_expenses', shipExpRow);
+          if (cashRows.length) await post('erp_cashbox', cashRows);
+          undo.length = 0;
+          await syncFromSupabase();
+        } else {
+          const baseId = Date.now();
+          state.purchases.push({ id: baseId, ...row });
+          if (addStock) lines.forEach(l => {
+            l.stockRow.stock_in = l.oldIn + l.qty;
+            l.stockRow.net_cost = l.newCost;
+          });
+          if (shipExpRow) state.expenses.unshift({ id: baseId + 1, ...shipExpRow });
+          cashRows.forEach((c, idx) => state.cashbox.push({ id: baseId + 2 + idx, ...c }));
+          renderAll();
+        }
+        closeModal('purchaseModal');
+        showToast(`تم تسجيل فاتورة المشتريات #${row.invoice_no} (${lines.length} صنف / ${boards} لوح)${addStock ? ' وإضافتها للمخزن' : ''}${isSupabaseLive ? '' : ' (وضع المعاينة)'}`);
+      } catch (err) {
+        console.error('Purchase save error:', err);
+        let undoFailed = false;
+        for (const step of undo.reverse()) {
+          try { await step(); } catch (undoErr) { undoFailed = true; console.error('Purchase undo error:', undoErr); }
+        }
+        if (isSupabaseLive) await syncFromSupabase();
+        showToast(undoFailed
+          ? `حصل خطأ أثناء حفظ الفاتورة #${row.invoice_no} وجزء منها اتسجل — راجع المشتريات والمخزن قبل ما تعيد المحاولة`
+          : `لم يتم حفظ الفاتورة ولم يتغير أي رصيد: ${err && err.message ? err.message.slice(0, 80) : 'خطأ في الاتصال'}`);
+      } finally {
+        isSavingPurchase = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ الفاتورة';
+      }
     }
 
+    // Reverses everything a line-item purchase created: stock, cost, payment, capital and transport
+    async function cancelLineItemPurchase(purch, parsed) {
+      const stockMoves = [];
+      if (parsed.stocked) {
+        for (const l of parsed.lines) {
+          const cur = isSupabaseLive ? await fetchLiveStockRow(l.sku) : state.inventory.find(i => i.sku === l.sku);
+          if (!cur) throw new Error(`الصنف ${l.sku} غير موجود في المخزن`);
+          if (getCurrentStock(cur) < l.qty) {
+            throw new Error(`المتاح من ${l.sku} هو ${getCurrentStock(cur)} لوح والفاتورة فيها ${l.qty} — جزء منها اتباع`);
+          }
+          const patch = { stock_in: Math.max(0, (Number(cur.stock_in) || 0) - l.qty) };
+          // Restore the old cost only if nothing changed it since this invoice
+          if (l.oldCost !== null && Math.abs((Number(cur.net_cost) || 0) - l.newCost) < 0.005) patch.net_cost = l.oldCost;
+          stockMoves.push({ cur, patch });
+        }
+      }
+      const shipDesc = purchaseShippingDesc(purch), payDesc = purchasePaymentDesc(purch);
+      const cashRows = state.cashbox.filter(c =>
+        c.party_code === 'CAP-' + purch.invoice_no || c.description === shipDesc || c.description === payDesc);
+      const expRows = state.expenses.filter(x => x.description === shipDesc && String(x.related_invoice) === String(purch.invoice_no));
+
+      if (isSupabaseLive) {
+        for (const m of stockMoves) {
+          await sbFetch(`erp_inventory?id=eq.${encodeURIComponent(m.cur.id)}`, { method: 'PATCH', body: JSON.stringify(m.patch) });
+        }
+        if (cashRows.length) await sbFetch(`erp_cashbox?id=in.(${cashRows.map(c => c.id).join(',')})`, { method: 'DELETE' });
+        if (expRows.length) await sbFetch(`erp_expenses?id=in.(${expRows.map(x => x.id).join(',')})`, { method: 'DELETE' });
+        await sbFetch(`erp_purchases?id=eq.${purch.id}`, { method: 'DELETE' });
+        await syncFromSupabase();
+      } else {
+        stockMoves.forEach(m => Object.assign(m.cur, m.patch));
+        state.cashbox = state.cashbox.filter(c => !cashRows.includes(c));
+        state.expenses = state.expenses.filter(x => !expRows.includes(x));
+        state.purchases = state.purchases.filter(p => p !== purch);
+        renderAll();
+      }
+    }
     async function handleNewCash(e) {
       e.preventDefault();
       const tx_type = document.getElementById('cashType').value;
@@ -3679,9 +4050,23 @@ NOTIFY pgrst, 'reload schema';`;
         openModal('customerModal');
       });
       document.getElementById('btnOpenNewPurchaseModal').addEventListener('click', () => {
-        document.getElementById('purchDate').value = todayISO();
-        openModal('purchaseModal');
+        openPurchaseModal();
       });
+      document.getElementById('btnAddPurchLine').addEventListener('click', () => {
+        const rowEl = addPurchaseLineRow();
+        updatePurchasePreview();
+        rowEl.querySelector('.purch-line-sku').focus();
+      });
+      const purchLinesBox = document.getElementById('purchLinesContainer');
+      purchLinesBox.addEventListener('input', updatePurchasePreview);
+      purchLinesBox.addEventListener('change', updatePurchasePreview);
+      purchLinesBox.addEventListener('click', e => {
+        const rm = e.target.closest('.purch-line-remove');
+        if (!rm) return;
+        rm.closest('.purch-line-row').remove();
+        updatePurchasePreview();
+      });
+      document.getElementById('purchPaid').addEventListener('input', e => { e.target.dataset.manual = '1'; });
       document.getElementById('btnOpenNewCashModal').addEventListener('click', () => {
         document.getElementById('cashDate').value = todayISO();
         openModal('cashModal');
@@ -4181,6 +4566,23 @@ NOTIFY pgrst, 'reload schema';`;
       function requestCancelPurchase(purchId, invNo) {
         const purch = state.purchases.find(p => (purchId && String(p.id) === String(purchId)) || String(p.invoice_no) === String(invNo));
         if (!purch) return;
+        const parsed = parsePurchaseNotes(purch.notes);
+        if (parsed.lines.length > 0) {
+          openConfirmAction(
+            'إلغاء وحذف فاتورة مشتريات',
+            `هل تريد إلغاء وحذف فاتورة المشتريات #${purch.invoice_no} (${purch.supplier} — ${purch.boards_count} لوح)؟ سيتم حذف حركات السداد ورأس المال والنقل الخاصة بها${parsed.stocked ? ' وخصم ألواحها من المخزن' : ''}.`,
+            async () => {
+              try {
+                await cancelLineItemPurchase(purch, parsed);
+                showToast(`تم إلغاء فاتورة المشتريات #${purch.invoice_no} بالكامل`);
+              } catch (err) {
+                if (isSupabaseLive) await syncFromSupabase();
+                showToast(`تعذر إلغاء الفاتورة: ${err.message}`);
+              }
+            }
+          );
+          return;
+        }
         openConfirmAction(
           'إلغاء وحذف فاتورة مشتريات',
           `هل تريد إلغاء وحذف فاتورة المشتريات #${purch.invoice_no} (${purch.supplier} — ${purch.boards_count} لوح)؟ سيتم حذفها وحذف حركة السداد المرتبطة بها من الخزنة إن وجدت. (إذا كنت قد أضفت ألواحها للمخزن، يمكنك تعديلها من زر "تسوية" في تبويب المخزن).`,
@@ -4312,6 +4714,7 @@ NOTIFY pgrst, 'reload schema';`;
           document.getElementById('adminLockScreen').classList.add('hidden');
           document.getElementById('adminContent').classList.remove('hidden');
           renderAdminPanel();
+          renderPurchases();
           showToast('مرحباً — تم فتح لوحة الإدارة');
         } else {
           errEl.classList.remove('hidden');
@@ -4322,6 +4725,7 @@ NOTIFY pgrst, 'reload schema';`;
         isAdminUnlocked = false;
         document.getElementById('adminContent').classList.add('hidden');
         document.getElementById('adminLockScreen').classList.remove('hidden');
+        renderPurchases();
         showToast('تم قفل لوحة الإدارة');
       });
 
