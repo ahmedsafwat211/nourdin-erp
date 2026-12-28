@@ -4063,14 +4063,19 @@ NOTIFY pgrst, 'reload schema';`;
         }
       });
 
-      // Cancel / Return Sale (restores stock + removes linked cashbox receipt)
+      // Cancel / Return Sale (restores stock + syncs/reverses linked cashbox receipt accurately)
       function requestCancelSale(saleId, invNo, sku) {
         const sale = state.sales.find(s => (saleId && String(s.id) === String(saleId)) || (String(s.invoice_no) === String(invNo) && s.sku === sku));
         if (!sale) return;
         const qty = Number(sale.qty) || 0;
+        const saleValue = Math.round(qty * (Number(sale.unit_price) || 0) * 100) / 100;
+        const isPaid = sale.payment_status === 'مدفوع';
+        const cashMsg = isPaid && saleValue > 0
+          ? ` وخصم/إلغاء مبلغ ${saleValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.م من الخزنة تلقائياً`
+          : '';
         openConfirmAction(
-          'إلغاء / إرجاع فاتورة بيع',
-          `هل تريد إلغاء بند فاتورة البيع #${sale.invoice_no} (${sale.customer_name} — ${sale.sku} × ${qty} لوح)؟ سيتم إرجاع ${qty} لوح تلقائياً إلى المخزن وحذف حركة التحصيل المرتبطة من الخزنة إن وجدت.`,
+          'إلغاء / إرجاع بند فاتورة بيع',
+          `هل تريد إرجاع بند فاتورة البيع #${sale.invoice_no} (${sale.customer_name} — ${sale.sku} × ${qty} لوح)؟ سيتم إرجاع ${qty} لوح تلقائياً إلى المخزن${cashMsg}.`,
           async () => {
             try {
               if (isSupabaseLive) {
@@ -4095,20 +4100,76 @@ NOTIFY pgrst, 'reload schema';`;
                 invItem.stock_out = newOut;
               }
 
-              // Remove matching cashbox receipt if no other line remains for this invoice
-              const hasOtherLines = state.sales.some(s => String(s.invoice_no) === String(sale.invoice_no));
-              if (!hasOtherLines) {
-                const cashMatch = state.cashbox.find(c => c.tx_type === 'تحصيل مبيعات' && String(c.description || '').includes(String(sale.invoice_no)));
-                if (cashMatch) {
-                  if (isSupabaseLive && cashMatch.id != null) {
-                    await sbFetch(`erp_cashbox?id=eq.${cashMatch.id}`, { method: 'DELETE' });
+              // Always sync Cashbox for returned paid sales (exact line match, combined receipt deduction, or refund entry)
+              let cashUpdated = false;
+              if (isPaid && saleValue > 0) {
+                const invStr = String(sale.invoice_no);
+                const matchingCashRows = state.cashbox.filter(c =>
+                  c.tx_type === 'تحصيل مبيعات' && String(c.description || '').includes(invStr)
+                );
+
+                // 1) Exact amount match (prefer same payment method) -> delete that exact receipt row
+                const exactMatch =
+                  matchingCashRows.find(c => Math.abs((Number(c.amount_in) || 0) - saleValue) < 0.01 && c.payment_method === sale.payment_method) ||
+                  matchingCashRows.find(c => Math.abs((Number(c.amount_in) || 0) - saleValue) < 0.01);
+
+                if (exactMatch) {
+                  if (isSupabaseLive && exactMatch.id != null) {
+                    await sbFetch(`erp_cashbox?id=eq.${exactMatch.id}`, { method: 'DELETE' });
                   }
-                  state.cashbox = state.cashbox.filter(c => c !== cashMatch);
+                  state.cashbox = state.cashbox.filter(c => c !== exactMatch);
+                  cashUpdated = true;
+                } else {
+                  // 2) Combined receipt row larger than returned item -> deduct returned item value from amount_in
+                  const combinedMatch = matchingCashRows.find(c => (Number(c.amount_in) || 0) > saleValue);
+                  if (combinedMatch) {
+                    const updatedIn = Math.max(0, Math.round(((Number(combinedMatch.amount_in) || 0) - saleValue) * 100) / 100);
+                    if (updatedIn <= 0.01) {
+                      if (isSupabaseLive && combinedMatch.id != null) {
+                        await sbFetch(`erp_cashbox?id=eq.${combinedMatch.id}`, { method: 'DELETE' });
+                      }
+                      state.cashbox = state.cashbox.filter(c => c !== combinedMatch);
+                    } else {
+                      if (isSupabaseLive && combinedMatch.id != null) {
+                        await sbFetch(`erp_cashbox?id=eq.${combinedMatch.id}`, {
+                          method: 'PATCH',
+                          body: JSON.stringify({ amount_in: updatedIn })
+                        });
+                      }
+                      combinedMatch.amount_in = updatedIn;
+                    }
+                    cashUpdated = true;
+                  } else {
+                    // 3) Fallback: record explicit sales return outflow in cashbox so balances always stay reconciled
+                    const today = new Date().toISOString().slice(0, 10);
+                    const refundRow = {
+                      tx_date: today,
+                      tx_type: 'مرتجع مبيعات',
+                      party_code: sale.customer_code || '',
+                      description: `إرجاع بند ${sale.sku} (${qty} لوح) من فاتورة #${sale.invoice_no} - ${sale.customer_name || ''}`,
+                      amount_in: 0,
+                      amount_out: saleValue,
+                      payment_method: sale.payment_method || 'نقدي',
+                      responsible: sale.sales_rep || ''
+                    };
+                    if (isSupabaseLive) {
+                      await sbFetch('erp_cashbox', { method: 'POST', body: JSON.stringify(refundRow) });
+                    } else {
+                      state.cashbox.push({ id: Date.now(), ...refundRow });
+                    }
+                    cashUpdated = true;
+                  }
                 }
               }
 
-              renderAll();
-              showToast(`تم إلغاء الفاتورة #${sale.invoice_no} وإرجاع ${qty} لوح للمخزن`);
+              if (isSupabaseLive) {
+                await syncFromSupabase();
+              } else {
+                renderAll();
+              }
+              showToast(cashUpdated
+                ? `تم إرجاع ${qty} لوح للمخزن وتسوية ${saleValue.toLocaleString('en-US')} ج.م في الخزنة تلقائياً`
+                : `تم إلغاء البند من الفاتورة #${sale.invoice_no} وإرجاع ${qty} لوح للمخزن`);
             } catch (err) {
               showToast(`تعذر إلغاء الفاتورة: ${err.message}`, 'error');
             }
