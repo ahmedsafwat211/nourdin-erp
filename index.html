@@ -4577,26 +4577,7 @@ NOTIFY pgrst, 'reload schema';`;
           }
           return;
         }
-        const editCustBtn = e.target.closest('[data-edit-customer]');
-        if (editCustBtn) {
-          const code = editCustBtn.dataset.editCustomer;
-          const c = state.customers.find(x => x.code === code);
-          if (c) {
-            const meta = getCustomerMetaMap()[code] || {};
-            editingCustomerCode = code;
-            document.getElementById('customerModalTitle').textContent = `تعديل بيانات العميل: ${c.name}`;
-            document.getElementById('custCode').value = c.code;
-            document.getElementById('custCode').readOnly = true;
-            document.getElementById('custName').value = c.name;
-            document.getElementById('custCategory').value = c.category || '';
-            document.getElementById('custCreditLimit').value = c.credit_limit || 0;
-            if (document.getElementById('custPhone')) document.getElementById('custPhone').value = meta.phone || c.phone || '';
-            if (document.getElementById('custAddress')) document.getElementById('custAddress').value = meta.address || c.address || '';
-            if (document.getElementById('custNotes')) document.getElementById('custNotes').value = meta.notes || '';
-            openModal('customerModal');
-          }
-          return;
-        }
+
         const cancelBtn = e.target.closest('[data-cancel-sale]');
         if (cancelBtn) {
           requestCancelSale(cancelBtn.dataset.cancelSale, cancelBtn.dataset.saleInv, cancelBtn.dataset.saleSku);
@@ -4629,6 +4610,28 @@ NOTIFY pgrst, 'reload schema';`;
       document.getElementById('saleForm').addEventListener('submit', handleNewSale);
       document.getElementById('stockInForm').addEventListener('submit', handleStockIn);
       document.getElementById('newItemForm').addEventListener('submit', handleNewItem);
+      const custTableBody = document.getElementById('customersTableBody');
+      if (custTableBody) {
+        custTableBody.addEventListener('click', e => {
+          const editCustBtn = e.target.closest('[data-edit-customer]');
+          if (!editCustBtn) return;
+          const code = editCustBtn.dataset.editCustomer;
+          const c = state.customers.find(x => String(x.code) === String(code));
+          if (!c) return;
+          const meta = getCustomerMetaMap()[code] || {};
+          editingCustomerCode = code;
+          document.getElementById('customerModalTitle').textContent = `تعديل بيانات العميل: ${c.name}`;
+          document.getElementById('custCode').value = c.code;
+          document.getElementById('custCode').readOnly = true;
+          document.getElementById('custName').value = c.name;
+          document.getElementById('custCategory').value = c.category || '';
+          document.getElementById('custCreditLimit').value = c.credit_limit || 0;
+          if (document.getElementById('custPhone')) document.getElementById('custPhone').value = meta.phone || c.phone || '';
+          if (document.getElementById('custAddress')) document.getElementById('custAddress').value = meta.address || c.address || '';
+          if (document.getElementById('custNotes')) document.getElementById('custNotes').value = meta.notes || '';
+          openModal('customerModal');
+        });
+      }
       document.getElementById('customerForm').addEventListener('submit', handleNewCustomer);
       document.getElementById('purchaseForm').addEventListener('submit', handleNewPurchase);
       document.getElementById('cashForm').addEventListener('submit', handleNewCash);
@@ -4827,6 +4830,7 @@ NOTIFY pgrst, 'reload schema';`;
               <div class="text-xs text-slate-500">${(po.items || []).length} أصناف | ${boards} لوح ${po.notes ? '| ' + po.notes : ''}</div>
             </div>
             <div class="flex items-center gap-1.5">
+              <button type="button" data-po-edit="${idx}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">تعديل</button>
               <button type="button" data-po-pdf="${idx}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">PDF</button>
               <button type="button" data-po-confirm="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">تأكيد الاستلام</button>
               <button type="button" data-po-del="${idx}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200">حذف</button>
@@ -4889,11 +4893,14 @@ NOTIFY pgrst, 'reload schema';`;
         }
       };
 
+      let editingDraftPoIndex = null;
       const btnOpenPo = document.getElementById('btnOpenDraftPoModal');
       if (btnOpenPo) {
         btnOpenPo.addEventListener('click', () => {
+          editingDraftPoIndex = null;
           document.getElementById('poNumber').value = `PO-${Math.floor(100 + Math.random() * 900)}`;
           document.getElementById('poDate').value = todayISO();
+          document.getElementById('poNotes').value = '';
           document.getElementById('poLinesContainer').innerHTML = '';
           addPoLine();
           openModal('draftPoModal');
@@ -4919,7 +4926,13 @@ NOTIFY pgrst, 'reload schema';`;
             items
           };
           const list = getDraftPos();
-          list.unshift(po);
+          if (editingDraftPoIndex !== null && list[editingDraftPoIndex]) {
+            list[editingDraftPoIndex] = po;
+            showToast(`تم تعديل المسودة #${po.po_no} بنجاح`);
+          } else {
+            list.unshift(po);
+          }
+          editingDraftPoIndex = null;
           saveDraftPos(list);
           renderDraftPos();
           closeModal('draftPoModal');
@@ -4929,6 +4942,25 @@ NOTIFY pgrst, 'reload schema';`;
       const draftPosListEl = document.getElementById('draftPosList');
       if (draftPosListEl) {
         draftPosListEl.addEventListener('click', async (e) => {
+          const editBtn = e.target.closest('[data-po-edit]');
+          if (editBtn) {
+            const idx = Number(editBtn.dataset.poEdit);
+            const po = getDraftPos()[idx];
+            if (!po) return;
+            editingDraftPoIndex = idx;
+            document.getElementById('poNumber').value = po.po_no || '';
+            document.getElementById('poDate').value = po.po_date || todayISO();
+            document.getElementById('poSupplier').value = po.supplier || 'كيميت بانلز';
+            document.getElementById('poNotes').value = po.notes || '';
+            const box = document.getElementById('poLinesContainer');
+            if (box) {
+              box.innerHTML = '';
+              const lines = (po.items && po.items.length) ? po.items : [{ sku: '', qty: 1 }];
+              lines.forEach(it => addPoLine(it.sku, it.qty));
+            }
+            openModal('draftPoModal');
+            return;
+          }
           const pdfBtn = e.target.closest('[data-po-pdf]');
           if (pdfBtn) {
             const po = getDraftPos()[Number(pdfBtn.dataset.poPdf)];
