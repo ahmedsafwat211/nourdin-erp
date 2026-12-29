@@ -2844,7 +2844,7 @@ NOTIFY pgrst, 'reload schema';`;
       const itemOptions = getSaleItemOptionsHtml();
       document.getElementById('saleItem').innerHTML = itemOptions;
       document.getElementById('stockInSku').innerHTML = itemOptions;
-      document.querySelectorAll('#saleExtraLinesContainer .sale-line-sku').forEach(sel => {
+      document.querySelectorAll('#saleExtraLinesContainer .sale-line-sku, #poLinesContainer .po-line-sku').forEach(sel => {
         const prev = sel.value;
         sel.innerHTML = itemOptions;
         if (prev) sel.value = prev;
@@ -3761,9 +3761,16 @@ NOTIFY pgrst, 'reload schema';`;
 
     async function handleNewItem(e) {
       e.preventDefault();
+      const skuVal = document.getElementById('itemSku').value.trim().toUpperCase();
+      if (!skuVal) { showToast('من فضلك اكتب كود الصنف (SKU)'); return; }
+      const dup = state.inventory.find(i => String(i.sku || '').trim().toUpperCase() === skuVal);
+      if (dup) {
+        showToast(`الكود ${skuVal} موجود بالفعل في المخزن (${dup.name})`);
+        return;
+      }
       const row = {
-        kemet_code: document.getElementById('itemKemetCode').value.trim(),
-        sku: document.getElementById('itemSku').value.trim().toUpperCase(),
+        kemet_code: document.getElementById('itemKemetCode').value.trim() || skuVal,
+        sku: skuVal,
         name: document.getElementById('itemName').value.trim(),
         opening_stock: Number(document.getElementById('itemOpening').value) || 0,
         stock_in: 0,
@@ -3776,9 +3783,10 @@ NOTIFY pgrst, 'reload schema';`;
         try {
           await sbFetch('erp_inventory', { method: 'POST', body: JSON.stringify(row) });
           await syncFromSupabase();
-          showToast(`تم إضافة الصنف ${row.sku} إلى Supabase`);
+          showToast(`تم إضافة الصنف ${row.sku} إلى المخزن وSupabase`);
         } catch (err) {
-          showToast('تعذر إضافة الصنف — ربما الكود مكرر');
+          showToast(`تعذر إضافة الصنف: ${err.message || 'خطأ في الحفظ بـ Supabase'}`);
+          return;
         }
       } else {
         state.inventory.push(row);
@@ -5194,7 +5202,7 @@ NOTIFY pgrst, 'reload schema';`;
             showToast(`تم تحديث ${missing.length} كود جديد و${needPrice.length} سعر رسمي بنجاح`);
             updateCatalog2027Banner();
           } catch (err) {
-            showToast('تعذر التحديث في Supabase — حاول مرة أخرى');
+            showToast(`تعذر التحديث في Supabase: ${err.message || 'حاول مرة أخرى'}`);
           } finally {
             btnSeedCat27.disabled = false;
             btnSeedCat27.textContent = origText;
