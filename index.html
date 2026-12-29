@@ -76,7 +76,7 @@
         </button>
         <button type="button" data-tab="inventory" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="boxes" class="w-4 h-4"></i>
-          <span>المخزن (19 صنف)</span>
+          <span>المخزن (<span id="navInventoryCount">0</span> صنف)</span>
         </button>
         <button type="button" data-tab="sales" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
@@ -2520,6 +2520,8 @@ NOTIFY pgrst, 'reload schema';`;
         </tr>`;
       }).join('');
 
+      const navInvCountEl = document.getElementById('navInventoryCount');
+      if (navInvCountEl) navInvCountEl.textContent = String(state.inventory.length);
       document.getElementById('inventoryTableFoot').innerHTML = `<tr>
         <td colspan="3" class="px-3 py-3">الإجمالي (${filtered.length} صنف)</td>
         <td class="px-3 py-3 text-center">${sumOpen}</td>
