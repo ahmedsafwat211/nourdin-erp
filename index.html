@@ -5820,7 +5820,7 @@ NOTIFY pgrst, 'reload schema';`;
               ${q.items.map((l, i) => `<tr style="background: ${i % 2 ? '#f8fafc' : '#ffffff'};">
                 <td style="${cell} text-align: center;">${i + 1}</td>
                 <td style="${cell} font-family: Arial, monospace; font-weight: 700; word-break: break-word;">${esc(l.sku)}</td>
-                <td style="${cell} overflow-wrap: break-word;">${esc(l.name)}</td>
+                <td data-pdf-text style="${cell} overflow-wrap: break-word;">${esc(l.name)}</td>
                 <td style="${cell} text-align: center; font-weight: 700;">${num(l.qty)}</td>
                 <td style="${cell} text-align: left; white-space: nowrap;">${fmtMoney(l.unit_price)}</td>
                 ${anyDisc ? `<td style="${cell} text-align: center;">${num(l.discount_pct) ? num(l.discount_pct) + '%' : '—'}</td>` : ''}
@@ -5837,7 +5837,7 @@ NOTIFY pgrst, 'reload schema';`;
             </tfoot>
           </table>
 
-          ${q.notes ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 11px; margin-bottom: 10px; white-space: pre-wrap;"><strong>ملاحظات:</strong> ${esc(q.notes)}</div>` : ''}
+          ${q.notes ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 11px; margin-bottom: 10px; "><div style="font-weight: 700; margin-bottom: 2px;">ملاحظات:</div><div data-pdf-text style="white-space: pre-wrap;">${esc(q.notes)}</div></div>` : ''}
           ${q.valid_until ? `<p style="font-size: 10.5px; color: #475569; margin: 0 0 12px 0;">هذا العرض ساري حتى ${esc(q.valid_until)}.</p>` : ''}
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 10px; text-align: center; font-size: 11px; color: #475569;">
@@ -5851,6 +5851,90 @@ NOTIFY pgrst, 'reload schema';`;
         document.getElementById('printQuoteArea').innerHTML = buildQuoteHtml(q);
         openModal('quotePrintModal');
       }
+
+      // The PDF library draws text word by word, which breaks Arabic: letters come apart, words swap
+      // places, and spaces between Arabic words get lost. For the PDF only, every piece of text is drawn
+      // whole by the browser onto a small picture first, so shaping, spacing and word order stay right.
+      function rasterizeTextCells(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const stray = [];
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (tn.nodeValue.trim() && tn.parentElement && tn.parentElement.children.length) stray.push(tn);
+        }
+        stray.forEach(t => { const sp = document.createElement('span'); t.parentNode.insertBefore(sp, t); sp.appendChild(t); });
+        const leaves = Array.from(root.querySelectorAll('*')).filter(el =>
+          el.children.length === 0 && (el.textContent || '').trim() && !/^(IMG|SCRIPT|STYLE|CANVAS)$/.test(el.tagName));
+        const measure = document.createElement('canvas').getContext('2d');
+        if (!measure) return;
+        const jobs = leaves.map(el => {
+          const cs = getComputedStyle(el);
+          const fontPx = parseFloat(cs.fontSize) || 11;
+          const font = `${cs.fontStyle} ${cs.fontWeight} ${fontPx}px ${cs.fontFamily}`;
+          const inline = cs.display === 'inline';
+          const lh = parseFloat(cs.lineHeight);
+          const lineH = Math.ceil(lh > 0 ? lh : fontPx * 1.4);
+          const nowrap = /nowrap|pre$/.test(cs.whiteSpace);
+          let maxW;
+          if (inline) {
+            const host = el.parentElement;
+            const hcs = getComputedStyle(host);
+            maxW = host.clientWidth - (parseFloat(hcs.paddingLeft) || 0) - (parseFloat(hcs.paddingRight) || 0);
+          } else {
+            maxW = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+          }
+          return { el, cs, font, fontPx, inline, lineH, nowrap, maxW, text: (el.textContent || '').replace(/\r/g, '').trim() };
+        });
+        jobs.forEach(j => {
+          measure.font = j.font;
+          const lines = [];
+          j.text.split('\n').forEach(par => {
+            if (j.nowrap || !(j.maxW > 10)) { lines.push(par.trim()); return; }
+            let cur = '';
+            par.split(/\s+/).filter(Boolean).forEach(w => {
+              const test = cur ? cur + ' ' + w : w;
+              if (cur && measure.measureText(test).width > j.maxW) { lines.push(cur); cur = w; } else cur = test;
+            });
+            lines.push(cur);
+          });
+          const textW = Math.ceil(Math.max(...lines.map(l => measure.measureText(l).width))) + 2;
+          const w = j.inline ? textW : Math.max(j.maxW > 10 ? j.maxW : 0, textW);
+          const h = lines.length * j.lineH;
+          const scale = 3;
+          const c = document.createElement('canvas');
+          c.width = Math.ceil(w * scale);
+          c.height = Math.ceil(h * scale);
+          c.setAttribute('dir', j.cs.direction === 'ltr' ? 'ltr' : 'rtl');
+          const ctx = c.getContext('2d');
+          if (!ctx) return;
+          ctx.scale(scale, scale);
+          ctx.font = j.font;
+          ctx.fillStyle = j.cs.color || '#0f172a';
+          try { ctx.direction = j.cs.direction === 'ltr' ? 'ltr' : 'rtl'; } catch (e) {}
+          ctx.textBaseline = 'middle';
+          const ta = j.cs.textAlign;
+          const rtl = j.cs.direction !== 'ltr';
+          let x;
+          if (j.inline) { ctx.textAlign = 'left'; x = 0; }
+          else if (ta === 'center' || ta === '-webkit-center') { ctx.textAlign = 'center'; x = w / 2; }
+          else if (ta === 'left' || (ta === 'start' && !rtl) || (ta === 'end' && rtl)) { ctx.textAlign = 'left'; x = 0; }
+          else { ctx.textAlign = 'right'; x = w; }
+          if (j.inline) {
+            // draw each line right-aligned inside its own width so short lines sit like text does
+            ctx.textAlign = rtl ? 'right' : 'left';
+            x = rtl ? w : 0;
+          }
+          lines.forEach((ln, i) => ctx.fillText(ln, x, i * j.lineH + j.lineH / 2));
+          const img = document.createElement('img');
+          img.src = c.toDataURL('image/png');
+          img.alt = j.text;
+          img.style.cssText = `width: ${w}px; height: ${h}px; vertical-align: middle; display: ${j.inline ? 'inline-block' : 'block'};` +
+            (j.inline ? '' : ' max-width: none;');
+          j.el.style.whiteSpace = 'normal';
+          j.el.textContent = '';
+          j.el.appendChild(img);
+        });
+      }
       async function quotePdfBlob(q) {
         if (typeof window.html2pdf !== 'function') return null;
         const filename = `عرض_سعر_نور_الدين_${String(q.quote_no).replace(/[^\w\-]/g, '')}.pdf`;
@@ -5859,6 +5943,7 @@ NOTIFY pgrst, 'reload schema';`;
         overlay.style.cssText = 'position: fixed; left: 0; top: 0; width: 720px; background: #ffffff; z-index: 99999; pointer-events: none; margin: 0; padding: 0; box-sizing: border-box;';
         overlay.innerHTML = buildQuoteHtml(q);
         document.body.appendChild(overlay);
+        try { rasterizeTextCells(overlay); } catch (e) {}
         try {
           const imgs = Array.from(overlay.querySelectorAll('img'));
           await Promise.all(imgs.map(img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
@@ -6026,7 +6111,7 @@ NOTIFY pgrst, 'reload schema';`;
         loadQuotes();
       });
 
-      window.nourdinQuotes = { load: loadQuotes, list: () => quotes, buildHtml: buildQuoteHtml, text: quoteText, totals: totalsOf };
+      window.nourdinQuotes = { rasterize: rasterizeTextCells, pdfBlob: quotePdfBlob, load: loadQuotes, list: () => quotes, buildHtml: buildQuoteHtml, text: quoteText, totals: totalsOf };
     })();
   </script>
 </body>
