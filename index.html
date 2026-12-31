@@ -76,7 +76,7 @@
         </button>
         <button type="button" data-tab="inventory" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="boxes" class="w-4 h-4"></i>
-          <span>المخزن (<span id="navInventoryCount">0</span> صنف)</span>
+          <span>المخزن</span>
         </button>
         <button type="button" data-tab="sales" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
@@ -109,6 +109,17 @@
       </div>
     </nav>
   </header>
+
+  <!-- Admin password first-run banner -->
+  <div id="adminPwBanner" class="hidden bg-rose-50 border-b border-rose-200">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-rose-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0"></i>
+        <span>لسه مفيش كلمة سر للإدارة. حطها دلوقتي عشان محدش غيرك يدخل الإدارة.</span>
+      </div>
+      <button id="btnGoSetAdminPw" type="button" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs transition">حط كلمة السر</button>
+    </div>
+  </div>
 
   <!-- Setup Banner -->
   <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200">
@@ -860,14 +871,19 @@
           <h2 class="text-lg font-bold">خانة الإدارة — دخول محمي</h2>
           <p class="text-xs text-slate-300 mt-1">أسعار الشراء، صافي الأرباح، تقييم المخزون، والربط الأونلاين (Supabase)</p>
         </div>
-        <form id="adminUnlockForm" class="p-6 space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">الرقم السري للإدارة (PIN)</label>
-            <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="أدخل الرقم السري..." required class="w-full px-4 py-2.5 text-center text-lg tracking-widest font-mono border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <p class="text-xs text-slate-400 mt-1.5 text-center">الرقم الافتراضي أول مرة: <strong class="font-mono text-slate-600">2026</strong> (يمكنك تغييره من الداخل)</p>
+        <form id="adminUnlockForm" class="p-6 space-y-4" autocomplete="off">
+          <div id="adminAuthLoading" class="text-xs text-slate-500 text-center">جاري التأكد من السيرفر...</div>
+          <div id="adminSetupBlock" class="hidden space-y-3">
+            <div class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">أول مرة: اختار كلمة سر للإدارة (6 حروف أو أرقام على الأقل). هتشتغل على كل الأجهزة، ومحدش يقدر يغيرها غير اللي يعرف القديمة.</div>
+            <input id="adminSetPw1" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة" class="w-full px-4 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="adminSetPw2" type="password" autocomplete="new-password" placeholder="اكتبها تاني للتأكيد" class="w-full px-4 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
-          <div id="adminPinError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center font-medium">الرقم السري غير صحيح — حاول مرة أخرى</div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition">
+          <div id="adminLoginBlock" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة السر للإدارة</label>
+            <input id="adminPinInput" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر..." class="w-full px-4 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div id="adminPinError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center font-medium"></div>
+          <button id="adminUnlockBtn" type="submit" disabled class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm shadow-sm transition">
             فتح لوحة الإدارة
           </button>
         </form>
@@ -989,10 +1005,12 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-            <form id="changePinForm" class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-bold text-slate-700">تغيير الرقم السري للإدارة:</span>
-              <input id="newAdminPinInput" type="password" inputmode="numeric" minlength="4" placeholder="رقم سري جديد (4 أرقام+)" required class="px-3 py-1.5 border border-slate-300 rounded-lg font-mono w-44" />
-              <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium">حفظ الرقم الجديد</button>
+            <form id="changePinForm" class="flex flex-wrap items-center gap-2 text-xs" autocomplete="off">
+              <span class="font-bold text-slate-700">تغيير كلمة السر للإدارة:</span>
+              <input id="curAdminPwInput" type="password" autocomplete="current-password" placeholder="كلمة السر الحالية" class="px-3 py-1.5 border border-slate-300 rounded-lg w-40" />
+              <input id="newAdminPinInput" type="password" autocomplete="new-password" placeholder="الجديدة (6 على الأقل)" class="px-3 py-1.5 border border-slate-300 rounded-lg w-40" />
+              <input id="newAdminPinInput2" type="password" autocomplete="new-password" placeholder="الجديدة تاني" class="px-3 py-1.5 border border-slate-300 rounded-lg w-40" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium">حفظ كلمة السر</button>
             </form>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <button type="button" data-copy-admin="https://ahmedsafwat211.github.io/nourdin-erp/" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">نسخ رابط الموقع</button>
@@ -2372,8 +2390,42 @@ NOTIFY pgrst, 'reload schema';`;
 
     // ==================== ADMIN PANEL (PIN PROTECTED) ====================
     let isAdminUnlocked = false;
-    function getAdminPin() {
-      try { return localStorage.getItem('nourdin_admin_pin') || '2026'; } catch (e) { return '2026'; }
+    // Admin password is checked on the server (Supabase RPC); only a salted bcrypt hash is stored there.
+    let adminPwMode = 'loading'; // loading | setup | login | offline
+    async function adminRpc(fn, args) {
+      const res = await fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { 'apikey': DEFAULT_SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args || {})
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+    function adminPwMsg(code) {
+      if (code === 'bad') return 'كلمة السر غلط — حاول تاني';
+      if (code === 'locked') return 'محاولات غلط كتير — الإدارة مقفولة 10 دقايق، جرب بعدها';
+      if (code === 'short') return 'كلمة السر لازم تكون 6 حروف أو أرقام على الأقل';
+      if (code === 'unset') return 'لسه مفيش كلمة سر — اقفل الصفحة وافتحها تاني';
+      return 'حصلت مشكلة في الاتصال بالسيرفر — حاول تاني';
+    }
+    async function refreshAdminAuthUI() {
+      try { localStorage.removeItem('nourdin_admin_pin'); } catch (e) {}
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+      try {
+        const isSet = await adminRpc('erp_admin_pw_status');
+        adminPwMode = isSet === true ? 'login' : 'setup';
+      } catch (e) { adminPwMode = 'offline'; }
+      const loading = document.getElementById('adminAuthLoading');
+      if (loading) loading.textContent = 'مش قادر أوصل للسيرفر دلوقتي، فالإدارة مقفولة. اضغط "تحديث" فوق وجرب تاني.';
+      show('adminAuthLoading', adminPwMode === 'offline');
+      show('adminSetupBlock', adminPwMode === 'setup');
+      show('adminLoginBlock', adminPwMode === 'login');
+      show('adminPwBanner', adminPwMode === 'setup');
+      const btn = document.getElementById('adminUnlockBtn');
+      if (btn) {
+        btn.disabled = adminPwMode === 'offline';
+        btn.textContent = adminPwMode === 'setup' ? 'حفظ كلمة السر وفتح الإدارة' : 'فتح لوحة الإدارة';
+      }
     }
 
     function renderAdminPanel() {
@@ -4599,20 +4651,38 @@ NOTIFY pgrst, 'reload schema';`;
       document.getElementById('cashForm').addEventListener('submit', handleNewCash);
 
       // Admin PIN Unlock & Lock
-      document.getElementById('adminUnlockForm').addEventListener('submit', (e) => {
+      document.getElementById('adminUnlockForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const entered = document.getElementById('adminPinInput').value.trim();
         const errEl = document.getElementById('adminPinError');
-        if (entered === getAdminPin()) {
+        const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+        const btn = document.getElementById('adminUnlockBtn');
+        let result = 'error';
+        btn.disabled = true;
+        try {
+          if (adminPwMode === 'setup') {
+            const p1 = document.getElementById('adminSetPw1').value;
+            const p2 = document.getElementById('adminSetPw2').value;
+            if (p1.length < 6) { btn.disabled = false; return showErr(adminPwMsg('short')); }
+            if (p1 !== p2) { btn.disabled = false; return showErr('الكلمتين مش زي بعض — اكتبهم تاني'); }
+            result = await adminRpc('erp_admin_set_pw', { p_old: null, p_new: p1 });
+            if (result === 'bad') { await refreshAdminAuthUI(); btn.disabled = false; return showErr('في كلمة سر اتحطت قبل كده — اكتبها في خانة الدخول'); }
+          } else if (adminPwMode === 'login') {
+            result = await adminRpc('erp_admin_verify', { p_pw: document.getElementById('adminPinInput').value });
+          } else { await refreshAdminAuthUI(); btn.disabled = false; return; }
+        } catch (err) { result = 'error'; }
+        btn.disabled = false;
+        ['adminSetPw1', 'adminSetPw2', 'adminPinInput'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        if (result === 'ok') {
+          const wasSetup = adminPwMode === 'setup';
           isAdminUnlocked = true;
           errEl.classList.add('hidden');
-          document.getElementById('adminPinInput').value = '';
+          if (wasSetup) await refreshAdminAuthUI();
           document.getElementById('adminLockScreen').classList.add('hidden');
           document.getElementById('adminContent').classList.remove('hidden');
           renderAdminPanel();
           showToast('مرحباً — تم فتح لوحة الإدارة');
         } else {
-          errEl.classList.remove('hidden');
+          showErr(adminPwMsg(result));
         }
       });
 
@@ -4625,12 +4695,22 @@ NOTIFY pgrst, 'reload schema';`;
 
       document.getElementById('changePinForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const np = document.getElementById('newAdminPinInput').value.trim();
-        if (np.length < 4) return;
-        try { localStorage.setItem('nourdin_admin_pin', np); } catch (err) {}
-        document.getElementById('newAdminPinInput').value = '';
-        showToast('تم تحديث الرقم السري للإدارة بنجاح');
+        const cur = document.getElementById('curAdminPwInput').value;
+        const np = document.getElementById('newAdminPinInput').value;
+        const np2 = document.getElementById('newAdminPinInput2').value;
+        if (np.length < 6) return showToast(adminPwMsg('short'));
+        if (np !== np2) return showToast('الكلمتين الجداد مش زي بعض');
+        (async () => {
+          let r = 'error';
+          try { r = await adminRpc('erp_admin_set_pw', { p_old: cur, p_new: np }); } catch (err) {}
+          ['curAdminPwInput', 'newAdminPinInput', 'newAdminPinInput2'].forEach(id => { document.getElementById(id).value = ''; });
+          showToast(r === 'ok' ? 'تم تغيير كلمة السر — هتشتغل على كل الأجهزة' : adminPwMsg(r));
+        })();
       });
+
+      document.querySelector('[data-tab="admin"]').addEventListener('click', () => { if (!isAdminUnlocked) refreshAdminAuthUI(); });
+      document.getElementById('btnGoSetAdminPw').addEventListener('click', () => document.querySelector('[data-tab="admin"]').click());
+      refreshAdminAuthUI();
 
       document.getElementById('tab-admin').addEventListener('click', (e) => {
         const copyBtn = e.target.closest('[data-copy-admin]');
