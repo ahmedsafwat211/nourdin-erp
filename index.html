@@ -28,6 +28,8 @@
     @media print {
       body * { visibility: hidden; }
       #printInvoiceArea, #printInvoiceArea * { visibility: visible; }
+      #printQuoteArea, #printQuoteArea * { visibility: visible; }
+      #printQuoteArea { position: fixed; inset: 0; background: #ffffff; padding: 24px; width: 100%; }
       #printInvoiceArea {
         position: fixed;
         inset: 0;
@@ -81,6 +83,10 @@
         <button type="button" data-tab="sales" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
           <span>المبيعات وأذون الصرف</span>
+        </button>
+        <button type="button" data-tab="quotes" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>عروض الأسعار</span>
         </button>
         <button type="button" data-tab="expenses" class="tab-btn whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
           <i data-lucide="receipt-text" class="w-4 h-4"></i>
@@ -404,6 +410,58 @@
             </thead>
             <tbody id="salesTableBody" class="divide-y divide-slate-100"></tbody>
             <tfoot id="salesTableFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: QUOTES (عروض الأسعار) ==================== -->
+    <section id="tab-quotes" class="tab-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">عروض الأسعار</h2>
+          <p class="text-xs text-slate-500">اعمل عرض سعر للعميل واطبعه أو ابعته واتساب. العرض مش بيخصم من المخزن ولا بيدخل الخزنة.</p>
+        </div>
+        <button id="btnOpenNewQuote" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium shadow-sm transition">
+          <i data-lucide="file-plus" class="w-4 h-4"></i>
+          <span>عرض سعر جديد</span>
+        </button>
+      </div>
+
+      <div id="quotesTableMissing" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-xs sm:text-sm">
+        جدول عروض الأسعار لسه مش متفعل على قاعدة البيانات، فالحفظ مش هيشتغل دلوقتي.
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center gap-3">
+        <div class="flex-1 min-w-[200px] relative">
+          <input id="quotesSearchInput" type="text" placeholder="ابحث برقم العرض أو اسم العميل أو الصنف..." class="w-full pr-9 pl-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-2.5"></i>
+        </div>
+        <select id="quotesStatusFilter" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+          <option value="all">كل العروض</option>
+          <option value="مفتوح">مفتوح</option>
+          <option value="منتهي">انتهت مدته</option>
+          <option value="اتحول لفاتورة">اتحول لفاتورة</option>
+          <option value="ملغي">ملغي</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead class="bg-slate-900 text-white text-xs">
+              <tr>
+                <th class="px-3 py-3">رقم العرض</th>
+                <th class="px-3 py-3">التاريخ</th>
+                <th class="px-3 py-3">ساري لحد</th>
+                <th class="px-3 py-3">العميل</th>
+                <th class="px-3 py-3 text-center">الألواح</th>
+                <th class="px-3 py-3">الإجمالي</th>
+                <th class="px-3 py-3 text-center">الحالة</th>
+                <th class="px-3 py-3 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="quotesTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -1803,6 +1861,106 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
     <span id="toastMsg"></span>
+  </div>
+
+  <!-- ==================== QUOTE EDITOR MODAL ==================== -->
+  <div id="quoteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 id="quoteModalTitle" class="font-bold text-base">عرض سعر جديد</h3>
+        <button type="button" data-close-modal="quoteModal" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="quoteForm" class="p-5 space-y-4 text-sm overflow-y-auto">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">رقم العرض</label>
+            <input id="quoteNo" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">التاريخ</label>
+            <input id="quoteDate" type="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ساري لحد</label>
+            <input id="quoteValidUntil" type="date" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">المسؤول</label>
+            <select id="quoteRep" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">العميل</label>
+            <select id="quoteCustomerSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">اسم العميل</label>
+            <input id="quoteCustomerName" type="text" required placeholder="اكتب اسم العميل" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">تليفون / واتساب</label>
+            <input id="quoteCustomerPhone" type="tel" dir="ltr" placeholder="01xxxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-left" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">الأصناف</span>
+            <button type="button" id="btnAddQuoteLine" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة صنف</span>
+            </button>
+          </div>
+          <div id="quoteLinesContainer" class="space-y-2"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200 text-xs">
+            <div class="text-slate-600">الألواح: <strong id="quoteBoardsPreview" class="text-slate-900">0</strong></div>
+            <div class="text-slate-600">قبل الخصم: <strong id="quoteGrossPreview" class="text-slate-900">0.00</strong></div>
+            <div class="text-slate-600">الخصم: <strong id="quoteDiscPreview" class="text-rose-700">0.00</strong></div>
+            <div class="text-slate-700 font-bold">الإجمالي: <strong id="quoteTotalPreview" class="text-amber-800 text-sm">0.00</strong></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ملاحظات تظهر للعميل في العرض</label>
+          <textarea id="quoteNotes" rows="2" placeholder="مثلاً: النقل على حساب العميل، أو مدة التوريد" class="w-full px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="quoteModal" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">إلغاء</button>
+          <button type="submit" id="quoteSaveBtn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">حفظ</button>
+          <button type="button" id="quoteSaveAndPrintBtn" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">حفظ وعرض للطباعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== QUOTE PRINT MODAL ==================== -->
+  <div id="quotePrintModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 no-print">
+        <h3 class="font-bold text-sm">عرض السعر</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnQuoteDownloadPdf" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i><span>تحميل PDF</span>
+          </button>
+          <button id="btnQuoteSharePdf" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>مشاركة PDF</span>
+          </button>
+          <button id="btnQuoteWhatsApp" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs font-medium transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i><span>واتساب للعميل</span>
+          </button>
+          <button id="btnQuotePrint" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>طباعة</span>
+          </button>
+          <button type="button" data-close-modal="quotePrintModal" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="overflow-y-auto">
+        <div id="printQuoteArea" class="p-6 text-sm bg-white"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -5324,6 +5482,552 @@ NOTIFY pgrst, 'reload schema';`;
       renderAll();
       syncFromSupabase(false);
     });
+  </script>
+  <script>
+    // ==================== QUOTES (عروض الأسعار) ====================
+    // A quote is only a record: it never changes stock, sales or the cashbox.
+    // "تحويل لفاتورة" opens the normal sale form filled in; stock moves only when that sale is saved.
+    (function () {
+      let quotes = [];
+      let quotesTableLive = false;
+      let editingQuoteId = null;
+      let currentQuote = null;
+      let pendingConvert = null;
+
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const num = v => Number(v) || 0;
+      const r2 = v => Math.round(num(v) * 100) / 100;
+      const lineNet = l => r2(num(l.qty) * num(l.unit_price) * (1 - num(l.discount_pct) / 100));
+      const netUnit = l => r2(num(l.unit_price) * (1 - num(l.discount_pct) / 100));
+
+      function totalsOf(items) {
+        let gross = 0, net = 0, boards = 0;
+        (items || []).forEach(l => { gross += num(l.qty) * num(l.unit_price); net += lineNet(l); boards += num(l.qty); });
+        return { gross: r2(gross), net: r2(net), disc: r2(gross - net), boards };
+      }
+      function addDays(iso, n) {
+        const d = new Date(iso + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + n);
+        return d.toISOString().split('T')[0];
+      }
+      function shownStatus(q) {
+        if (q.status === 'مفتوح' && q.valid_until && q.valid_until < todayISO()) return 'منتهي';
+        return q.status || 'مفتوح';
+      }
+      function nextQuoteNo() {
+        const max = quotes.reduce((m, q) => Math.max(m, parseInt(String(q.quote_no).replace(/\D/g, ''), 10) || 1000), 1000);
+        return 'Q-' + (max + 1);
+      }
+      function normQuote(r) {
+        let items = r.items;
+        if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { items = []; } }
+        return { ...r, items: Array.isArray(items) ? items : [], total: num(r.total) };
+      }
+
+      async function loadQuotes() {
+        if (typeof isCloudDisabled !== 'undefined' && isCloudDisabled) { quotesTableLive = false; renderQuotes(); return; }
+        try {
+          const rows = await sbFetch('erp_quotes?select=*&order=id.desc');
+          quotes = (rows || []).map(normQuote);
+          quotesTableLive = true;
+        } catch (e) {
+          quotesTableLive = false;
+        }
+        renderQuotes();
+      }
+
+      // ---------- list ----------
+      function statusBadge(st) {
+        const cls = {
+          'مفتوح': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          'منتهي': 'bg-slate-100 text-slate-600 border-slate-300',
+          'اتحول لفاتورة': 'bg-sky-50 text-sky-700 border-sky-200',
+          'ملغي': 'bg-rose-50 text-rose-700 border-rose-200'
+        }[st] || 'bg-slate-100 text-slate-600 border-slate-300';
+        return `<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-bold ${cls}">${esc(st)}</span>`;
+      }
+      function actBtn(act, id, label, cls) {
+        return `<button type="button" data-qact="${act}" data-qid="${esc(id)}" class="px-2 py-1 rounded-md text-[11px] font-bold ${cls}">${label}</button>`;
+      }
+      function renderQuotes() {
+        const body = document.getElementById('quotesTableBody');
+        if (!body) return;
+        const missing = document.getElementById('quotesTableMissing');
+        if (missing) missing.classList.toggle('hidden', quotesTableLive);
+        const term = (document.getElementById('quotesSearchInput')?.value || '').trim().toLowerCase();
+        const stFilter = document.getElementById('quotesStatusFilter')?.value || 'all';
+        const rows = quotes.filter(q => {
+          if (stFilter !== 'all' && shownStatus(q) !== stFilter) return false;
+          if (!term) return true;
+          const hay = [q.quote_no, q.customer_name, q.customer_phone, ...(q.items || []).map(l => l.sku + ' ' + l.name)].join(' ').toLowerCase();
+          return hay.includes(term);
+        });
+        if (rows.length === 0) {
+          body.innerHTML = `<tr><td colspan="8" class="px-3 py-8 text-center text-slate-500">${quotes.length ? 'مفيش عروض مطابقة للبحث' : 'لسه مفيش عروض أسعار. اضغط «عرض سعر جديد».'}</td></tr>`;
+          return;
+        }
+        body.innerHTML = rows.map(q => {
+          const t = totalsOf(q.items);
+          const st = shownStatus(q);
+          const open = q.status === 'مفتوح';
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold font-mono whitespace-nowrap">${esc(q.quote_no)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${esc(q.quote_date)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${esc(q.valid_until || '—')}</td>
+            <td class="px-3 py-2.5">${esc(q.customer_name)}${q.customer_phone ? `<div class="text-[11px] text-slate-500" dir="ltr">${esc(q.customer_phone)}</div>` : ''}</td>
+            <td class="px-3 py-2.5 text-center">${t.boards}</td>
+            <td class="px-3 py-2.5 font-bold whitespace-nowrap">${fmtMoney(q.total)}</td>
+            <td class="px-3 py-2.5 text-center">${statusBadge(st)}${q.converted_invoice ? `<div class="text-[11px] text-slate-500 mt-0.5">فاتورة #${esc(q.converted_invoice)}</div>` : ''}</td>
+            <td class="px-3 py-2.5">
+              <div class="flex flex-wrap justify-center gap-1">
+                ${actBtn('view', q.id, 'عرض وطباعة', 'bg-amber-50 hover:bg-amber-100 text-amber-800')}
+                ${open ? actBtn('edit', q.id, 'تعديل', 'bg-slate-100 hover:bg-slate-200 text-slate-700') : ''}
+                ${actBtn('copy', q.id, 'نسخة جديدة', 'bg-slate-100 hover:bg-slate-200 text-slate-700')}
+                ${open ? actBtn('convert', q.id, 'تحويل لفاتورة', 'bg-sky-50 hover:bg-sky-100 text-sky-800') : ''}
+                ${open ? actBtn('cancel', q.id, 'إلغاء', 'bg-rose-50 hover:bg-rose-100 text-rose-700') : ''}
+                ${!open ? actBtn('delete', q.id, 'حذف', 'bg-rose-50 hover:bg-rose-100 text-rose-700') : ''}
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      // ---------- editor ----------
+      function itemOptionsHtml() {
+        return state.inventory.map(i => `<option value="${esc(i.sku)}">${esc(i.sku)} (متاح: ${getCurrentStock(i)}) — ${esc(i.name)}</option>`).join('');
+      }
+      function addQuoteLine(line) {
+        const box = document.getElementById('quoteLinesContainer');
+        const row = document.createElement('div');
+        row.className = 'quote-line bg-white border border-slate-200 rounded-lg p-2.5';
+        row.innerHTML = `
+          <div class="grid grid-cols-12 gap-2 items-end">
+            <div class="col-span-12 sm:col-span-5">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">الصنف</label>
+              <select class="ql-sku w-full px-2 py-2 border border-slate-300 rounded-lg bg-white text-xs">${itemOptionsHtml()}</select>
+            </div>
+            <div class="col-span-3 sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">الكمية</label>
+              <input type="number" min="1" step="1" value="1" class="ql-qty w-full px-2 py-2 border border-slate-300 rounded-lg text-xs" />
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">سعر اللوح</label>
+              <input type="number" min="0" step="0.01" class="ql-price w-full px-2 py-2 border border-slate-300 rounded-lg text-xs" />
+            </div>
+            <div class="col-span-3 sm:col-span-1">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">خصم %</label>
+              <input type="number" min="0" max="100" step="0.1" value="0" class="ql-disc w-full px-2 py-2 border border-slate-300 rounded-lg text-xs" />
+            </div>
+            <div class="col-span-2 sm:col-span-2 flex items-center justify-between gap-1 pb-1.5">
+              <span class="ql-sub text-[11px] font-bold text-amber-700 whitespace-nowrap">0.00</span>
+              <button type="button" class="ql-del px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">حذف</button>
+            </div>
+          </div>`;
+        box.appendChild(row);
+        const sel = row.querySelector('.ql-sku');
+        const qty = row.querySelector('.ql-qty');
+        const price = row.querySelector('.ql-price');
+        const disc = row.querySelector('.ql-disc');
+        const setDefaultPrice = () => {
+          const it = state.inventory.find(i => i.sku === sel.value);
+          price.value = it ? it.list_price : 0;
+        };
+        if (line) {
+          if (!state.inventory.some(i => i.sku === line.sku)) {
+            const o = document.createElement('option');
+            o.value = line.sku; o.textContent = `${line.sku} — ${line.name || ''}`;
+            sel.appendChild(o);
+          }
+          sel.value = line.sku;
+          qty.value = line.qty;
+          price.value = line.unit_price;
+          disc.value = line.discount_pct || 0;
+        } else {
+          const used = new Set(getQuoteLines().map(l => l.sku));
+          const next = state.inventory.find(i => !used.has(i.sku) && getCurrentStock(i) > 0) || state.inventory.find(i => !used.has(i.sku)) || state.inventory[0];
+          if (next) sel.value = next.sku;
+          setDefaultPrice();
+        }
+        sel.addEventListener('change', () => { setDefaultPrice(); updateQuotePreview(); });
+        [qty, price, disc].forEach(el => el.addEventListener('input', updateQuotePreview));
+        row.querySelector('.ql-del').addEventListener('click', () => { row.remove(); updateQuotePreview(); });
+        updateQuotePreview();
+      }
+      function getQuoteLines() {
+        return Array.from(document.querySelectorAll('#quoteLinesContainer .quote-line')).map(row => {
+          const sku = row.querySelector('.ql-sku').value;
+          const it = state.inventory.find(i => i.sku === sku);
+          const opt = row.querySelector('.ql-sku').selectedOptions[0];
+          return {
+            sku,
+            name: it ? it.name : (opt ? opt.textContent.replace(/^.*?—\s*/, '') : sku),
+            qty: Math.max(0, Math.round(num(row.querySelector('.ql-qty').value))),
+            unit_price: r2(row.querySelector('.ql-price').value),
+            discount_pct: Math.min(100, Math.max(0, r2(row.querySelector('.ql-disc').value)))
+          };
+        });
+      }
+      function updateQuotePreview() {
+        document.querySelectorAll('#quoteLinesContainer .quote-line').forEach(row => {
+          const l = {
+            qty: row.querySelector('.ql-qty').value,
+            unit_price: row.querySelector('.ql-price').value,
+            discount_pct: row.querySelector('.ql-disc').value
+          };
+          row.querySelector('.ql-sub').textContent = fmtMoney(lineNet(l));
+        });
+        const t = totalsOf(getQuoteLines());
+        document.getElementById('quoteBoardsPreview').textContent = t.boards;
+        document.getElementById('quoteGrossPreview').textContent = fmtMoney(t.gross);
+        document.getElementById('quoteDiscPreview').textContent = fmtMoney(t.disc);
+        document.getElementById('quoteTotalPreview').textContent = fmtMoney(t.net);
+      }
+      function fillCustomerSelect(selected) {
+        const sel = document.getElementById('quoteCustomerSelect');
+        sel.innerHTML = '<option value="">عميل جديد / مش متسجل</option>' +
+          state.customers.map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join('');
+        sel.value = selected && state.customers.some(c => c.code === selected) ? selected : '';
+      }
+      function fillRepSelect(selected) {
+        const src = document.getElementById('saleRep');
+        const sel = document.getElementById('quoteRep');
+        sel.innerHTML = src ? src.innerHTML : '';
+        if (selected && !Array.from(sel.options).some(o => o.value === selected)) {
+          const o = document.createElement('option'); o.value = selected; o.textContent = selected; sel.appendChild(o);
+        }
+        if (selected) sel.value = selected;
+      }
+      function openQuoteEditor(q, asCopy) {
+        editingQuoteId = q && !asCopy ? q.id : null;
+        document.getElementById('quoteModalTitle').textContent = editingQuoteId ? `تعديل عرض السعر ${q.quote_no}` : 'عرض سعر جديد';
+        const today = todayISO();
+        document.getElementById('quoteNo').value = editingQuoteId ? q.quote_no : nextQuoteNo();
+        document.getElementById('quoteDate').value = editingQuoteId ? q.quote_date : today;
+        document.getElementById('quoteValidUntil').value = editingQuoteId ? (q.valid_until || '') : addDays(today, 7);
+        fillCustomerSelect(q ? q.customer_code : '');
+        fillRepSelect(q ? q.sales_rep : '');
+        document.getElementById('quoteCustomerName').value = q ? q.customer_name : '';
+        document.getElementById('quoteCustomerPhone').value = q ? (q.customer_phone || '') : '';
+        document.getElementById('quoteNotes').value = q ? (q.notes || '') : '';
+        const box = document.getElementById('quoteLinesContainer');
+        box.innerHTML = '';
+        if (q && q.items && q.items.length) q.items.forEach(l => addQuoteLine(l));
+        else addQuoteLine();
+        openModal('quoteModal');
+      }
+
+      async function saveQuote(thenPrint) {
+        if (!quotesTableLive) { showToast('جدول عروض الأسعار لسه مش متفعل، الحفظ مش هيشتغل'); return; }
+        const quote_no = document.getElementById('quoteNo').value.trim();
+        const quote_date = document.getElementById('quoteDate').value;
+        const valid_until = document.getElementById('quoteValidUntil').value || null;
+        const customer_code = document.getElementById('quoteCustomerSelect').value;
+        const customer_name = document.getElementById('quoteCustomerName').value.trim();
+        const customer_phone = document.getElementById('quoteCustomerPhone').value.trim();
+        const items = getQuoteLines().filter(l => l.sku && l.qty > 0);
+        if (!quote_no || !quote_date) { showToast('اكتب رقم العرض والتاريخ'); return; }
+        if (!customer_name) { showToast('اكتب اسم العميل'); return; }
+        if (items.length === 0) { showToast('ضيف صنف واحد على الأقل بكمية صحيحة'); return; }
+        if (valid_until && valid_until < quote_date) { showToast('تاريخ «ساري لحد» لازم يكون بعد تاريخ العرض'); return; }
+        if (quotes.some(q => String(q.quote_no) === quote_no && q.id !== editingQuoteId)) { showToast(`رقم العرض ${quote_no} مستخدم قبل كده`); return; }
+        const t = totalsOf(items);
+        const row = {
+          quote_no, quote_date, valid_until, customer_code, customer_name, customer_phone, items,
+          total: t.net,
+          notes: document.getElementById('quoteNotes').value.trim(),
+          sales_rep: document.getElementById('quoteRep').value || '',
+          updated_at: new Date().toISOString()
+        };
+        const btns = [document.getElementById('quoteSaveBtn'), document.getElementById('quoteSaveAndPrintBtn')];
+        btns.forEach(b => { if (b) b.disabled = true; });
+        try {
+          let saved;
+          if (editingQuoteId) {
+            await sbFetch(`erp_quotes?id=eq.${encodeURIComponent(editingQuoteId)}`, { method: 'PATCH', body: JSON.stringify(row) });
+            saved = { ...quotes.find(q => q.id === editingQuoteId), ...row };
+          } else {
+            const res = await sbFetch('erp_quotes', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...row, status: 'مفتوح' }) });
+            saved = normQuote(Array.isArray(res) ? res[0] : res);
+          }
+          if (customer_code && customer_phone && typeof saveCustomerMeta === 'function') {
+            const meta = getCustomerMetaMap()[customer_code] || {};
+            if (!meta.phone) saveCustomerMeta(customer_code, { ...meta, phone: customer_phone });
+          }
+          closeModal('quoteModal');
+          showToast(`اتحفظ عرض السعر ${quote_no}`);
+          await loadQuotes();
+          const fresh = quotes.find(q => String(q.quote_no) === quote_no) || saved;
+          if (thenPrint && fresh) openQuotePrint(fresh);
+        } catch (err) {
+          showToast('الحفظ ما نجحش: ' + (err && err.message ? err.message.slice(0, 120) : ''));
+        } finally {
+          btns.forEach(b => { if (b) b.disabled = false; });
+        }
+      }
+
+      // ---------- customer-facing print ----------
+      function buildQuoteHtml(q) {
+        const t = totalsOf(q.items);
+        const anyDisc = q.items.some(l => num(l.discount_pct) > 0);
+        const cell = 'padding: 7px 6px; border: 1px solid #cbd5e1;';
+        const th = 'padding: 8px 6px; border: 1px solid #334155;';
+        return `
+        <div dir="rtl" style="box-sizing: border-box; width: 100%; max-width: 720px; margin: 0 auto; font-family: 'Cairo', 'Tajawal', 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #ffffff; padding: 18px 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #d97706; padding-bottom: 12px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+              <div style="width: 66px; height: 66px; border-radius: 10px; background: #000000; padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                <img src="${NOURDIN_LOGO_URI}" alt="شعار نور الدين" style="width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block;" />
+              </div>
+              <div style="min-width: 0;">
+                <h2 style="font-size: 15px; font-weight: 700; margin: 0; line-height: 1.35;">شركة نور الدين للمسطحات الخشبية — NOURDIN</h2>
+                <p style="font-size: 10.5px; color: #475569; margin: 3px 0 0 0;">الموزع المعتمد لألواح كيميت بانلز | العاشر من رمضان - المجاورة 87 - الحي اليوناني</p>
+                <p style="font-size: 10.5px; color: #475569; margin: 2px 0 0 0;">ت: 01028432078 — 01044709475</p>
+                <p style="font-size: 10.5px; font-weight: 700; color: #b45309; margin: 2px 0 0 0;">"نور الدين.. جودة تبدأ من الخامة"</p>
+              </div>
+            </div>
+            <div style="text-align: center; flex-shrink: 0; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 12px; min-width: 155px;">
+              <div style="font-size: 14px; font-weight: 700; color: #92400e;">عرض سعر</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 4px;">رقم: <strong style="color: #0f172a;">${esc(q.quote_no)}</strong></div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;">التاريخ: <strong>${esc(q.quote_date)}</strong></div>
+              ${q.valid_until ? `<div style="font-size: 11px; color: #334155; margin-top: 2px;">ساري حتى: <strong>${esc(q.valid_until)}</strong></div>` : ''}
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #f8fafc; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 11.5px; margin-bottom: 12px;">
+            <div><span style="color: #64748b;">السادة:</span> <strong>${esc(q.customer_name)}</strong></div>
+            <div><span style="color: #64748b;">تليفون:</span> <strong dir="ltr">${esc(q.customer_phone || '—')}</strong></div>
+            <div><span style="color: #64748b;">مسؤول المبيعات:</span> <strong>${esc(q.sales_rep || '—')}</strong></div>
+            <div><span style="color: #64748b;">إجمالي الكمية:</span> <strong>${t.boards} لوح</strong></div>
+          </div>
+
+          <table style="width: 100%; table-layout: fixed; border-collapse: collapse; text-align: right; font-size: 11px; border: 1px solid #cbd5e1; margin-bottom: 12px;">
+            <colgroup>
+              <col style="width: 6%;" /><col style="width: 14%;" /><col style="width: ${anyDisc ? 33 : 41}%;" /><col style="width: 9%;" />
+              <col style="width: 15%;" />${anyDisc ? '<col style="width: 8%;" />' : ''}<col style="width: 15%;" />
+            </colgroup>
+            <thead>
+              <tr style="background: #0f172a; color: #ffffff;">
+                <th style="${th} text-align: center;">م</th>
+                <th style="${th}">كود الصنف</th>
+                <th style="${th}">الوصف</th>
+                <th style="${th} text-align: center;">الكمية</th>
+                <th style="${th} text-align: left;">سعر اللوح</th>
+                ${anyDisc ? `<th style="${th} text-align: center;">خصم</th>` : ''}
+                <th style="${th} text-align: left;">الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${q.items.map((l, i) => `<tr style="background: ${i % 2 ? '#f8fafc' : '#ffffff'};">
+                <td style="${cell} text-align: center;">${i + 1}</td>
+                <td style="${cell} font-family: Arial, monospace; font-weight: 700; word-break: break-word;">${esc(l.sku)}</td>
+                <td style="${cell} overflow-wrap: break-word;">${esc(l.name)}</td>
+                <td style="${cell} text-align: center; font-weight: 700;">${num(l.qty)}</td>
+                <td style="${cell} text-align: left; white-space: nowrap;">${fmtMoney(l.unit_price)}</td>
+                ${anyDisc ? `<td style="${cell} text-align: center;">${num(l.discount_pct) ? num(l.discount_pct) + '%' : '—'}</td>` : ''}
+                <td style="${cell} text-align: left; font-weight: 700; white-space: nowrap;">${fmtMoney(lineNet(l))}</td>
+              </tr>`).join('')}
+            </tbody>
+            <tfoot>
+              ${t.disc > 0 ? `<tr><td colspan="${anyDisc ? 6 : 5}" style="${cell} text-align: left;">الإجمالي قبل الخصم</td><td style="${cell} text-align: left; white-space: nowrap;">${fmtMoney(t.gross)}</td></tr>
+              <tr><td colspan="${anyDisc ? 6 : 5}" style="${cell} text-align: left;">قيمة الخصم</td><td style="${cell} text-align: left; white-space: nowrap; color: #be123c;">${fmtMoney(t.disc)}</td></tr>` : ''}
+              <tr style="background: #fffbeb; font-weight: 700; border-top: 2px solid #0f172a;">
+                <td colspan="${anyDisc ? 6 : 5}" style="padding: 9px 10px; border: 1px solid #cbd5e1; text-align: left;">إجمالي عرض السعر</td>
+                <td style="padding: 9px 6px; border: 1px solid #cbd5e1; text-align: left; color: #92400e; font-size: 12px; white-space: nowrap;">${fmtMoney(t.net)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          ${q.notes ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 12px; font-size: 11px; margin-bottom: 10px; white-space: pre-wrap;"><strong>ملاحظات:</strong> ${esc(q.notes)}</div>` : ''}
+          ${q.valid_until ? `<p style="font-size: 10.5px; color: #475569; margin: 0 0 12px 0;">هذا العرض ساري حتى ${esc(q.valid_until)}.</p>` : ''}
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 10px; text-align: center; font-size: 11px; color: #475569;">
+            <div>موافقة العميل<div style="margin: 28px 24px 0 24px; border-top: 1px solid #94a3b8;"></div></div>
+            <div>الإدارة والختم<div style="margin: 28px 24px 0 24px; border-top: 1px solid #94a3b8;"></div></div>
+          </div>
+        </div>`;
+      }
+      function openQuotePrint(q) {
+        currentQuote = q;
+        document.getElementById('printQuoteArea').innerHTML = buildQuoteHtml(q);
+        openModal('quotePrintModal');
+      }
+      async function quotePdfBlob(q) {
+        if (typeof window.html2pdf !== 'function') return null;
+        const filename = `عرض_سعر_نور_الدين_${String(q.quote_no).replace(/[^\w\-]/g, '')}.pdf`;
+        const overlay = document.createElement('div');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.style.cssText = 'position: fixed; left: 0; top: 0; width: 720px; background: #ffffff; z-index: 99999; pointer-events: none; margin: 0; padding: 0; box-sizing: border-box;';
+        overlay.innerHTML = buildQuoteHtml(q);
+        document.body.appendChild(overlay);
+        try {
+          const imgs = Array.from(overlay.querySelectorAll('img'));
+          await Promise.all(imgs.map(img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+          await new Promise(r => setTimeout(r, 120));
+          const target = overlay.firstElementChild;
+          const h = Math.ceil(target.scrollHeight || 600);
+          const blob = await window.html2pdf().set({
+            margin: 6,
+            filename,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', width: 720, height: h, windowWidth: 720, windowHeight: h, x: 0, y: 0, scrollX: -(window.scrollX || 0), scrollY: -(window.scrollY || 0) },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all'] }
+          }).from(target).outputPdf('blob');
+          return { blob, filename };
+        } finally {
+          if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        }
+      }
+      async function downloadQuotePdf() {
+        if (!currentQuote) return;
+        try {
+          showToast('جاري تجهيز ملف الـ PDF...');
+          const res = await quotePdfBlob(currentQuote);
+          if (res && res.blob) { triggerBlobDownload(res.blob, res.filename); showToast('اتحمّل ملف عرض السعر'); return; }
+        } catch (e) {}
+        showToast('التحميل المباشر ما نجحش، اختار «حفظ PDF» من نافذة الطباعة');
+        window.print();
+      }
+      async function shareQuotePdf() {
+        if (!currentQuote) return;
+        try {
+          showToast('جاري تجهيز ملف الـ PDF...');
+          const res = await quotePdfBlob(currentQuote);
+          if (res && res.blob) {
+            const file = new File([res.blob], res.filename, { type: 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: `عرض سعر ${currentQuote.quote_no}` });
+              return;
+            }
+            triggerBlobDownload(res.blob, res.filename);
+            showToast('الجهاز ده مش بيدعم المشاركة المباشرة، فالملف اتحمّل. ابعته من الواتساب كمرفق.');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        showToast('ما قدرتش أجهز الملف، جرب «تحميل PDF»');
+      }
+      function quoteText(q) {
+        const t = totalsOf(q.items);
+        const lines = q.items.map(l => `- ${l.sku} ${l.name}: ${num(l.qty)} لوح × ${fmtMoney(l.unit_price)}${num(l.discount_pct) ? ` (خصم ${num(l.discount_pct)}%)` : ''} = ${fmtMoney(lineNet(l))}`).join('\n');
+        return `شركة نور الدين للمسطحات الخشبية\nعرض سعر رقم ${q.quote_no} — بتاريخ ${q.quote_date}\nالسادة: ${q.customer_name}\n\n${lines}\n\nالإجمالي: ${fmtMoney(t.net)}` +
+          (q.valid_until ? `\nالعرض ساري حتى ${q.valid_until}` : '') +
+          (q.notes ? `\nملاحظات: ${q.notes}` : '') +
+          `\n\nللتواصل: 01028432078 — 01044709475`;
+      }
+      function quoteWhatsApp() {
+        if (!currentQuote) return;
+        const base = getWaPhoneHref(currentQuote.customer_phone) || 'https://wa.me/';
+        window.open(`${base}?text=${encodeURIComponent(quoteText(currentQuote))}`, '_blank', 'noopener');
+      }
+
+      // ---------- convert to sale (reuses the normal sale form) ----------
+      function convertQuote(q) {
+        const cust = state.customers.find(c => c.code === q.customer_code) ||
+          state.customers.find(c => String(c.name).trim() === String(q.customer_name).trim());
+        if (!cust) {
+          showToast('العميل ده مش متسجل في «العملاء». سجّله الأول، وبعدين افتح «تعديل» على العرض واختاره، واعمل تحويل.');
+          return;
+        }
+        const missing = q.items.filter(l => !state.inventory.some(i => i.sku === l.sku));
+        if (missing.length) { showToast('الأصناف دي مش موجودة في المخزن: ' + missing.map(l => l.sku).join('، ')); return; }
+        document.getElementById('btnOpenNewSaleModal').click();
+        document.getElementById('saleCustomer').value = cust.code;
+        const rep = document.getElementById('saleRep');
+        if (q.sales_rep && Array.from(rep.options).some(o => o.value === q.sales_rep)) rep.value = q.sales_rep;
+        const setLine = (skuSel, qtyInp, priceInp, l) => {
+          skuSel.value = l.sku;
+          qtyInp.value = num(l.qty);
+          priceInp.value = netUnit(l);
+          priceInp.dataset.manual = '1';
+          priceInp.dataset.lastSku = l.sku;
+        };
+        q.items.forEach((l, idx) => {
+          if (idx === 0) {
+            setLine(document.getElementById('saleItem'), document.getElementById('saleQty'), document.getElementById('salePrice'), l);
+          } else {
+            addSaleLineRow();
+            const rows = document.querySelectorAll('#saleExtraLinesContainer .sale-line-row');
+            const row = rows[rows.length - 1];
+            setLine(row.querySelector('.sale-line-sku'), row.querySelector('.sale-line-qty'), row.querySelector('.sale-line-price'), l);
+          }
+        });
+        updateSalePricePreview();
+        pendingConvert = { id: q.id, customer_code: cust.code, before: new Set(state.sales.map(s => String(s.invoice_no))) };
+        showToast('راجع الفاتورة واحفظها. المخزن والخزنة بيتغيروا لما تحفظ الفاتورة بس.');
+      }
+      async function finishConvertIfSaved() {
+        if (!pendingConvert) return;
+        const pc = pendingConvert;
+        pendingConvert = null;
+        const inv = document.getElementById('saleInvoiceNo').value.trim();
+        const saved = !pc.before.has(inv) && state.sales.some(s => String(s.invoice_no) === inv && s.customer_code === pc.customer_code);
+        if (!saved) return;
+        try {
+          await sbFetch(`erp_quotes?id=eq.${encodeURIComponent(pc.id)}`, { method: 'PATCH', body: JSON.stringify({ status: 'اتحول لفاتورة', converted_invoice: inv, updated_at: new Date().toISOString() }) });
+          showToast(`العرض اتسجل إنه اتحول لفاتورة #${inv}`);
+        } catch (e) {}
+        loadQuotes();
+      }
+
+      async function setQuoteStatus(q, status) {
+        try {
+          await sbFetch(`erp_quotes?id=eq.${encodeURIComponent(q.id)}`, { method: 'PATCH', body: JSON.stringify({ status, updated_at: new Date().toISOString() }) });
+          await loadQuotes();
+        } catch (e) { showToast('ما قدرتش أغير حالة العرض'); }
+      }
+      async function deleteQuote(q) {
+        if (!window.confirm(`تمسح عرض السعر ${q.quote_no} نهائي؟`)) return;
+        try {
+          await sbFetch(`erp_quotes?id=eq.${encodeURIComponent(q.id)}`, { method: 'DELETE' });
+          await loadQuotes();
+          showToast('اتمسح العرض');
+        } catch (e) { showToast('ما قدرتش أمسح العرض'); }
+      }
+
+      // ---------- wiring ----------
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('btnOpenNewQuote').addEventListener('click', () => openQuoteEditor(null));
+        document.getElementById('btnAddQuoteLine').addEventListener('click', () => addQuoteLine());
+        document.getElementById('quoteForm').addEventListener('submit', e => { e.preventDefault(); saveQuote(false); });
+        document.getElementById('quoteSaveAndPrintBtn').addEventListener('click', () => saveQuote(true));
+        document.getElementById('quoteCustomerSelect').addEventListener('change', e => {
+          const c = state.customers.find(x => x.code === e.target.value);
+          if (!c) return;
+          document.getElementById('quoteCustomerName').value = c.name;
+          const meta = getCustomerMetaMap()[c.code] || {};
+          if (meta.phone) document.getElementById('quoteCustomerPhone').value = meta.phone;
+        });
+        document.getElementById('quotesSearchInput').addEventListener('input', renderQuotes);
+        document.getElementById('quotesStatusFilter').addEventListener('change', renderQuotes);
+        document.getElementById('btnQuotePrint').addEventListener('click', () => window.print());
+        document.getElementById('btnQuoteDownloadPdf').addEventListener('click', downloadQuotePdf);
+        document.getElementById('btnQuoteSharePdf').addEventListener('click', shareQuotePdf);
+        document.getElementById('btnQuoteWhatsApp').addEventListener('click', quoteWhatsApp);
+        document.getElementById('quotesTableBody').addEventListener('click', e => {
+          const btn = e.target.closest('[data-qact]');
+          if (!btn) return;
+          const q = quotes.find(x => String(x.id) === btn.dataset.qid);
+          if (!q) return;
+          const act = btn.dataset.qact;
+          if (act === 'view') openQuotePrint(q);
+          else if (act === 'edit') openQuoteEditor(q);
+          else if (act === 'copy') openQuoteEditor(q, true);
+          else if (act === 'convert') convertQuote(q);
+          else if (act === 'cancel') setQuoteStatus(q, 'ملغي');
+          else if (act === 'delete') deleteQuote(q);
+        });
+        document.querySelector('[data-tab="quotes"]').addEventListener('click', () => { renderQuotes(); loadQuotes(); });
+        const saleModal = document.getElementById('saleModal');
+        new MutationObserver(() => {
+          if (saleModal.classList.contains('hidden') && pendingConvert) finishConvertIfSaved();
+        }).observe(saleModal, { attributes: true, attributeFilter: ['class'] });
+        loadQuotes();
+      });
+
+      window.nourdinQuotes = { load: loadQuotes, list: () => quotes, buildHtml: buildQuoteHtml, text: quoteText, totals: totalsOf };
+    })();
   </script>
 </body>
 </html>
