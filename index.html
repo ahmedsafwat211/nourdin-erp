@@ -1976,7 +1976,7 @@ NOTIFY pgrst, 'reload schema';`;
           sbFetch('erp_customers?select=*&order=code.asc'),
           sbFetch('erp_sales?select=*&order=id.asc'),
           sbFetch('erp_purchases?select=*&order=id.asc'),
-          sbFetch('erp_cashbox?select=*&order=id.asc')
+          sbFetch('erp_cashbox?select=*&order=tx_date.asc,id.asc')
         ]);
 
         state.inventory = inv.map(r => ({
@@ -2442,7 +2442,7 @@ NOTIFY pgrst, 'reload schema';`;
         .filter(c => /رأس مال|افتتاحي|تمويل/.test(String(c.tx_type || '')) && String(c.party_code || '') !== 'CAP-FIXED')
         .reduce((s, c) => s + (Number(c.amount_in) || 0), 0);
       const fixedCapEl = document.getElementById('adminFixedCapital');
-      if (fixedCapEl) fixedCapEl.textContent = fmtMoney(487697.60 + extraCap);
+      if (fixedCapEl) fixedCapEl.textContent = fmtMoney(Number((state.settings || {}).paid_in_capital) || 480000);
       const assetsEl = document.getElementById('adminTotalAssets');
       if (assetsEl) assetsEl.textContent = fmtMoney(invValue + cashBal);
       const revEl = document.getElementById('adminKpiRev');
@@ -2766,6 +2766,7 @@ NOTIFY pgrst, 'reload schema';`;
     }
 
     function renderCashbox() {
+      state.cashbox.sort((a, b) => String(a.tx_date || '').localeCompare(String(b.tx_date || '')) || ((Number(a.id) || 0) - (Number(b.id) || 0)));
       let running = 0, sumIn = 0, sumOut = 0;
       document.getElementById('cashboxTableBody').innerHTML = state.cashbox.map(c => {
         const ain = Number(c.amount_in) || 0;
