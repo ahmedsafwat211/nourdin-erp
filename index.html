@@ -781,61 +781,48 @@
         </div>
       </div>
 
-      <!-- Capital Cycle & Cost Governance Card -->
+      <!-- Capital & Profit Cycles Card (v3) -->
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">دورة رأس المال وحوكمة التكاليف الحقيقية</h3>
-            <p class="text-xs text-slate-500">المعادلة الحاكمة: (النقدية بالخزنة + قيمة المخزن بالتكلفة + مديونيات العملاء) − رأس المال المدفوع = صافي الربح التراكمي</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs">
-            <label for="paidInCapitalInput" class="text-slate-600 font-medium">رأس المال المدفوع:</label>
-            <input id="paidInCapitalInput" type="number" step="100" value="480000" class="w-28 px-2 py-1 border border-slate-300 rounded-lg font-bold text-slate-900 text-left" />
-            <button id="btnSavePaidInCapital" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition">حفظ</button>
-          </div>
+        <div class="border-b border-slate-100 pb-2.5">
+          <h3 class="text-sm font-bold text-slate-900">رأس المال ودورات الربح</h3>
+          <p class="text-xs text-slate-500">رأس المال ثابت، واللي دفعه م. أحمد فوقه متسجل ليه على المشروع. الربح بيفضل في الخزنة لحد ما يتقرر التقسيم (50% لكل طرف بعد كل المصاريف).</p>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
-            <div class="text-slate-500 mb-0.5">إجمالي المشتريات + النقل</div>
-            <div id="cyclePurchasesTotal" class="font-bold text-slate-900 text-sm">0.00 ج.م</div>
-            <div id="cycleCapitalGap" class="text-[11px] text-amber-700 mt-0.5 font-medium">-</div>
+            <div class="text-slate-500 mb-0.5">رأس المال المدفوع</div>
+            <div id="v3Capital" class="font-bold text-slate-900 text-sm">-</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">له 50% من صافي الربح</div>
           </div>
           <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
-            <div class="text-slate-500 mb-0.5">النقدية السائلة بالخزنة</div>
-            <div id="cycleCashLiquid" class="font-bold text-emerald-700 text-sm">0.00 ج.م</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">متحصلات − مدفوعات</div>
+            <div class="text-slate-500 mb-0.5">ليك على المشروع (م. أحمد)</div>
+            <div id="v3OwnerDue" class="font-bold text-rose-700 text-sm">-</div>
+            <div id="v3OwnerDueNote" class="text-[11px] text-slate-400 mt-0.5">-</div>
           </div>
           <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
-            <div class="text-slate-500 mb-0.5">مديونيات العملاء (آجل)</div>
-            <div id="cycleReceivables" class="font-bold text-blue-700 text-sm">0.00 ج.م</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">مستحق التحصيل</div>
+            <div class="text-slate-500 mb-0.5">رصيد لينا عند كيميت</div>
+            <div id="v3KemetCredit" class="font-bold text-blue-700 text-sm">-</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">لما يرجع يتسجل وارد في الخزنة</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <div class="text-slate-500 mb-0.5">النقدية في الخزنة</div>
+            <div id="v3Cash" class="font-bold text-emerald-700 text-sm">-</div>
+            <div id="v3CashAfterDue" class="text-[11px] text-slate-400 mt-0.5">-</div>
           </div>
           <div class="bg-amber-50/70 rounded-lg p-3 border border-amber-200">
             <div class="text-amber-800 mb-0.5 font-semibold">قيمة المخزن (بالتكلفة)</div>
-            <div id="cycleInventoryValue" class="font-bold text-amber-900 text-sm">مخفي</div>
+            <div id="v3Stock" class="font-bold text-amber-900 text-sm">مخفي</div>
             <div class="text-[11px] text-amber-700 mt-0.5">خاص بالإدارة</div>
           </div>
-          <div class="bg-emerald-50/70 rounded-lg p-3 border border-emerald-200">
-            <div class="text-emerald-800 mb-0.5 font-semibold">صافي الربح التراكمي</div>
-            <div id="cycleNetProfit" class="font-bold text-emerald-900 text-sm">مخفي</div>
-            <div class="text-[11px] text-emerald-700 mt-0.5">خاص بالإدارة</div>
-          </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] text-slate-600">
-          <span>مصاريف التشغيل التقديرية للـ 200 لوح/شهر: إيجار <strong>3,000 ج.م</strong> + نقل <strong>6,400 ج.م</strong> = <strong>9,400 ج.م (47 ج.م/لوح)</strong> + عمولة سيلز <strong>2%</strong></span>
-          <span id="cycleRecordedExpNote" class="font-bold text-slate-800">المصروفات المسجلة فعلياً: 0.00 ج.م</span>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 text-slate-600"><tr>
+              <th class="px-3 py-2 text-right">الفترة</th><th class="px-3 py-2 text-right">المبيعات</th><th class="px-3 py-2 text-right">تكلفة البضاعة</th><th class="px-3 py-2 text-right">المصاريف</th><th class="px-3 py-2 text-right">صافي الربح</th><th class="px-3 py-2 text-right">نص الربح لكل طرف</th>
+            </tr></thead>
+            <tbody id="v3CyclesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
-      </div>
-
-      <!-- One-Click Fixed Capital & Zero Initial Expenses/Outflows Settlement -->
-      <div id="openingCapitalBanner" class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div class="text-xs sm:text-sm text-emerald-950">
-          <strong class="block mb-0.5">اعتماد رأس المال (480,000 ج.م) وتصفير المصروفات والمدفوعات الابتدائية:</strong>
-          <span>إجمالي المشتريات (#19372 + #20240) صافي <strong>481,297.60 ج.م</strong> + نقل <strong>6,400 ج.م</strong> = <strong>487,697.60 ج.م</strong> (فرق 7,697.60 عن الـ 480,000).</span>
-        </div>
-        <button id="btnSeedFirstCapital" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
-          اعتماد رأس المال وتصفير المصروفات الآن
-        </button>
+        <div id="v3Check" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] text-slate-600">-</div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -2005,6 +1992,11 @@ NOTIFY pgrst, 'reload schema';`;
         }));
 
         isSupabaseLive = true;
+        state.settings = {};
+        try {
+          const st = await sbFetch('erp_settings?select=*');
+          (st || []).forEach(r => { state.settings[r.key] = r.value; });
+        } catch (e) { state.settings = {}; }
 
         // Check new erp_expenses table separately so existing tables stay live even before SQL update
         try {
@@ -2755,25 +2747,15 @@ NOTIFY pgrst, 'reload schema';`;
         <td colspan="3"></td>
       </tr>`;
 
-      const getPaidInCapital = () => {
-        try {
-          const v = Number(localStorage.getItem('nourdin_paid_in_capital'));
-          if (v > 0) return v;
-        } catch (e) {}
-        return 480000;
-      };
-      const FIXED_PROJECT_CAPITAL = getPaidInCapital();
-      const capInpEl = document.getElementById('paidInCapitalInput');
-      if (capInpEl && document.activeElement !== capInpEl) capInpEl.value = FIXED_PROJECT_CAPITAL;
-      const extraCapitalIn = state.cashbox
-        .filter(c => /رأس مال|افتتاحي|تمويل/.test(String(c.tx_type || '')) && String(c.party_code || '') !== 'CAP-FIXED')
-        .reduce((s, c) => s + (Number(c.amount_in) || 0), 0);
-      const totalCapital = FIXED_PROJECT_CAPITAL + extraCapitalIn;
-
-      const purchGoodsNet = state.purchases.reduce((a, p) => a + (Number(p.net_total) || 0), 0);
-      const purchShippingEst = 6400;
-      const purchPlusShip = purchGoodsNet + purchShippingEst;
-      const capGap = totalCapital - purchPlusShip;
+      const S = state.settings || {};
+      const num = v => Number(v) || 0;
+      const totalCapital = num(S.paid_in_capital) || 480000;
+      const ownerDueBase = num(S.owner_due && S.owner_due.amount);
+      const ownerPaidBack = state.cashbox.filter(c => String(c.party_code || '') === 'OWNER-AHMED').reduce((s, c) => s + num(c.amount_out), 0);
+      const ownerDue = Math.max(0, ownerDueBase - ownerPaidBack);
+      const kemetBase = num(S.kemet_credit && S.kemet_credit.amount);
+      const kemetBack = state.cashbox.filter(c => String(c.party_code || '') === 'SUP-KEMET' && num(c.amount_in) > 0).reduce((s, c) => s + num(c.amount_in), 0);
+      const kemetCredit = Math.max(0, kemetBase - kemetBack);
       const totalReceivables = state.customers.reduce((acc, c) => {
         const cs = state.sales.filter(x => x.customer_code === c.code);
         const t = cs.reduce((a, x) => a + (Number(x.qty) * Number(x.unit_price)), 0);
@@ -2781,35 +2763,44 @@ NOTIFY pgrst, 'reload schema';`;
         return acc + (t - p);
       }, 0);
       const invCostValue = state.inventory.reduce((a, i) => a + Math.max(0, getCurrentStock(i)) * (Number(i.net_cost) || 0), 0);
-      const trueCashWithRemainder = capGap + running;
-      const cycleProfit = (trueCashWithRemainder + invCostValue + totalReceivables) - totalCapital;
-      const recordedExpenses = state.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
 
-      const elPT = document.getElementById('cyclePurchasesTotal');
-      if (elPT) elPT.textContent = fmtMoney(purchPlusShip);
-      const elGap = document.getElementById('cycleCapitalGap');
-      if (elGap) {
-        if (capGap >= 0) {
-          elGap.textContent = `متبقي كاش من رأس المال: ${fmtMoney(capGap)}`;
-          elGap.className = 'text-[11px] text-emerald-700 mt-0.5 font-medium';
-        } else {
-          elGap.textContent = `فرق عن رأس المال: ${fmtMoney(Math.abs(capGap))}`;
-          elGap.className = 'text-[11px] text-amber-700 mt-0.5 font-medium';
-        }
+      const cyc = S.profit_cycle || { start: '2027-01-01', months: 3 };
+      const cycStart = new Date((cyc.start || '2027-01-01') + 'T00:00:00');
+      const cycMonths = num(cyc.months) || 3;
+      const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const addM = (d, m) => new Date(d.getFullYear(), d.getMonth() + m, 1);
+      const periods = [{ label: 'فترة التأسيس (لحد ' + ymd(new Date(cycStart.getTime() - 86400000)) + ')', from: '0000-01-01', to: ymd(new Date(cycStart.getTime() - 86400000)) }];
+      const today = new Date();
+      for (let k = 0; ; k++) {
+        const a = addM(cycStart, k * cycMonths), b = new Date(addM(cycStart, (k + 1) * cycMonths).getTime() - 86400000);
+        periods.push({ label: 'الدورة ' + (k + 1) + ' (' + ymd(a) + ' إلى ' + ymd(b) + ')', from: ymd(a), to: ymd(b) });
+        if (b >= today || k > 40) break;
       }
-      const elLiq = document.getElementById('cycleCashLiquid');
-      if (elLiq) elLiq.textContent = fmtMoney(running);
-      const elRec = document.getElementById('cycleReceivables');
-      if (elRec) elRec.textContent = fmtMoney(totalReceivables);
-      const elInv = document.getElementById('cycleInventoryValue');
-      if (elInv) elInv.textContent = isAdminUnlocked ? fmtMoney(invCostValue) : 'مخفي (إدارة)';
-      const elNP = document.getElementById('cycleNetProfit');
-      if (elNP) {
-        elNP.textContent = isAdminUnlocked ? fmtMoney(cycleProfit) : 'مخفي (إدارة)';
-        elNP.className = isAdminUnlocked ? `font-bold text-sm ${cycleProfit < 0 ? 'text-rose-700' : 'text-emerald-900'}` : 'font-bold text-slate-500 text-sm';
-      }
-      const elExpNote = document.getElementById('cycleRecordedExpNote');
-      if (elExpNote) elExpNote.textContent = `المصروفات المسجلة فعلياً: ${fmtMoney(recordedExpenses)}`;
+      const inP = (d, p) => String(d || '') >= p.from && String(d || '') <= p.to;
+      let totNet = 0, totS = 0, totC = 0, totE = 0;
+      const rowsHtml = periods.map(p => {
+        const sl = state.sales.filter(x => inP(x.sale_date, p));
+        const s = sl.reduce((a, x) => a + num(x.qty) * num(x.unit_price), 0);
+        const c = sl.reduce((a, x) => a + num(x.qty) * num(x.unit_cost), 0);
+        const e = state.expenses.filter(x => inP(x.exp_date, p)).reduce((a, x) => a + num(x.amount), 0);
+        const n = s - c - e;
+        totS += s; totC += c; totE += e; totNet += n;
+        const hid = !isAdminUnlocked;
+        return `<tr><td class="px-3 py-2 font-medium">${p.label}</td><td class="px-3 py-2">${fmtMoney(s)}</td><td class="px-3 py-2">${hid ? 'مخفي' : fmtMoney(c)}</td><td class="px-3 py-2">${fmtMoney(e)}</td><td class="px-3 py-2 font-bold ${n < 0 ? 'text-rose-700' : 'text-emerald-700'}">${hid ? 'مخفي' : fmtMoney(n)}</td><td class="px-3 py-2">${hid ? 'مخفي' : fmtMoney(n / 2)}</td></tr>`;
+      }).join('') + `<tr class="bg-slate-50 font-bold"><td class="px-3 py-2">الإجمالي (الربح كله لسه في الخزنة، مفيش تقسيم)</td><td class="px-3 py-2">${fmtMoney(totS)}</td><td class="px-3 py-2">${isAdminUnlocked ? fmtMoney(totC) : 'مخفي'}</td><td class="px-3 py-2">${fmtMoney(totE)}</td><td class="px-3 py-2">${isAdminUnlocked ? fmtMoney(totNet) : 'مخفي'}</td><td class="px-3 py-2">${isAdminUnlocked ? fmtMoney(totNet / 2) : 'مخفي'}</td></tr>`;
+      const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setT('v3Capital', fmtMoney(totalCapital));
+      setT('v3OwnerDue', fmtMoney(ownerDue));
+      setT('v3OwnerDueNote', ownerPaidBack > 0 ? `اتسحب منها ${fmtMoney(ownerPaidBack)} من ${fmtMoney(ownerDueBase)}` : 'لسه ما اتسحبش منها حاجة');
+      setT('v3KemetCredit', fmtMoney(kemetCredit));
+      setT('v3Cash', fmtMoney(running));
+      setT('v3CashAfterDue', `بعد ما تاخد اللي ليك: ${fmtMoney(running - ownerDue)}`);
+      setT('v3Stock', isAdminUnlocked ? fmtMoney(invCostValue) : 'مخفي (إدارة)');
+      const cb = document.getElementById('v3CyclesBody'); if (cb) cb.innerHTML = rowsHtml;
+      const equity = running + invCostValue + totalReceivables + kemetCredit - ownerDue - totalCapital;
+      setT('v3Check', isAdminUnlocked
+        ? `مراجعة: الخزنة + المخزن + مديونيات العملاء + رصيد كيميت − اللي ليك − رأس المال = ${fmtMoney(equity)}، وصافي الربح من الفواتير = ${fmtMoney(totNet)}، الفرق ${fmtMoney(equity - totNet)} (فرق في تقييم تكلفة بعض أصناف المخزن القديمة).`
+        : 'المراجعة خاصة بالإدارة');
       const salesIn = state.cashbox
         .filter(c => String(c.tx_type || '').includes('تحصيل'))
         .reduce((s, c) => s + (Number(c.amount_in) || 0), 0);
@@ -2824,13 +2815,6 @@ NOTIFY pgrst, 'reload schema';`;
       if (balEl) {
         balEl.textContent = fmtMoney(running);
         balEl.className = `text-xl font-bold ${running < 0 ? 'text-rose-700' : 'text-emerald-700'}`;
-      }
-      const capBanner = document.getElementById('openingCapitalBanner');
-      if (capBanner) {
-        const hasLegacyOutflows = state.cashbox.some(c => (Number(c.amount_out) || 0) > 0 && /19372|20240/.test(String(c.description || '') + String(c.party_code || '')));
-        const hasLegacyExp = state.expenses.some(e => /19372|20240/.test(String(e.related_invoice || '') + String(e.description || '')));
-        const hasOldCapRows = state.cashbox.some(c => /CAP-19372|CAP-20240/.test(String(c.party_code || '')));
-        capBanner.classList.toggle('hidden', !hasLegacyOutflows && !hasLegacyExp && !hasOldCapRows);
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -4231,38 +4215,6 @@ NOTIFY pgrst, 'reload schema';`;
         }
       });
 
-      document.getElementById('btnSeedFirstCapital').addEventListener('click', async () => {
-        const btn = document.getElementById('btnSeedFirstCapital');
-        btn.disabled = true;
-        btn.textContent = 'جاري التصفير وضبط رأس المال الثابت...';
-        try {
-          if (isSupabaseLive) {
-            if (isExpensesTableLive) {
-              for (const exp of state.expenses) {
-                if (/19372|20240/.test(String(exp.related_invoice || '') + String(exp.description || ''))) {
-                  if (exp.id != null) await sbFetch(`erp_expenses?id=eq.${exp.id}`, { method: 'DELETE' });
-                }
-              }
-            }
-            for (const c of state.cashbox) {
-              const isFounding = /19372|20240/.test(String(c.description || '') + String(c.party_code || ''));
-              if (isFounding && c.id != null) {
-                await sbFetch(`erp_cashbox?id=eq.${c.id}`, { method: 'DELETE' });
-              }
-            }
-            await syncFromSupabase();
-          } else {
-            state.expenses = state.expenses.filter(e => !/19372|20240/.test(String(e.related_invoice || '') + String(e.description || '')));
-            state.cashbox = state.cashbox.filter(c => !/19372|20240/.test(String(c.description || '') + String(c.party_code || '')));
-            renderAll();
-          }
-          showToast('تم اعتماد رأس المال الثابت (487,697.60 ج.م) وتصفير المصروفات والمدفوعات الابتدائية بنجاح');
-        } catch (err) {
-          showToast(`تعذر التحديث: ${err.message}`);
-          btn.disabled = false;
-          btn.textContent = 'اعتماد رأس المال وتصفير المصروفات الآن';
-        }
-      });
 
       // SQL Setup & Sync
       document.getElementById('btnOpenSqlModal').addEventListener('click', () => openModal('sqlModal'));
