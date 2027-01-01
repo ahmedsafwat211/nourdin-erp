@@ -57,12 +57,12 @@
     </form>
   </div>
   <script>
-    // Login gate: every database call waits for a signed-in Nest Home account (admin or sales).
+    // Login gate: every database call waits for a signed-in Nest Home account (admin, sales or accounts).
     window.NourdinAuth = (function () {
       const URL_ = 'https://fryendobmdcktmxqelwg.supabase.co';
       const KEY_ = 'sb_publishable_avgGTHnFygy90nWxmT48oA_c8SfUzV3';
       const STORE = 'nourdin_auth_session';
-      const ALLOWED = ['admin', 'sales'];
+      const ALLOWED = ['admin', 'sales', 'accounts'];
       let session = null, profile = null, resolveReady;
       const ready = new Promise(r => { resolveReady = r; });
       const $ = id => document.getElementById(id);
@@ -112,7 +112,7 @@
       function showUser() {
         const chip = $('nrUserChip'), name = $('nrUserName');
         if (chip && name && profile) {
-          name.textContent = (profile.full_name || profile.username) + (profile.role === 'admin' ? ' — إدارة' : ' — مبيعات');
+          name.textContent = (profile.full_name || profile.username) + (profile.role === 'admin' ? ' — إدارة' : profile.role === 'accounts' ? ' — حسابات' : ' — مبيعات');
           chip.style.display = 'inline-flex';
         }
       }
