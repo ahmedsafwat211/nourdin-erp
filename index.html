@@ -42,6 +42,130 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- ==================== LOGIN (Supabase Auth, same accounts as Nest Home) ==================== -->
+  <div id="nrLoginScreen" style="position:fixed;inset:0;z-index:9999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;" dir="rtl">
+    <form id="nrLoginForm" autocomplete="on" style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.4);font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
+      <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0 0 4px;">نور الدين للمسطحات الخشبية</h2>
+      <p style="font-size:12px;color:#64748b;margin:0 0 18px;">ادخل بنفس حسابك بتاع نست هوم</p>
+      <label for="nrLoginUser" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">اسم المستخدم</label>
+      <input id="nrLoginUser" name="username" autocomplete="username" dir="ltr" required style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:15px;" />
+      <label for="nrLoginPass" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">كلمة السر</label>
+      <input id="nrLoginPass" name="password" type="password" autocomplete="current-password" dir="ltr" required style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:15px;" />
+      <div id="nrLoginError" style="display:none;font-size:13px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;margin-bottom:12px;"></div>
+      <button id="nrLoginBtn" type="submit" style="width:100%;padding:11px;border:0;border-radius:10px;background:#b45309;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">دخول</button>
+    </form>
+  </div>
+  <script>
+    // Login gate: every database call waits for a signed-in Nest Home account (admin, sales or accounts).
+    window.NourdinAuth = (function () {
+      const URL_ = 'https://fryendobmdcktmxqelwg.supabase.co';
+      const KEY_ = 'sb_publishable_avgGTHnFygy90nWxmT48oA_c8SfUzV3';
+      const STORE = 'nourdin_auth_session';
+      const ALLOWED = ['admin', 'sales', 'accounts'];
+      let session = null, profile = null, resolveReady;
+      const ready = new Promise(r => { resolveReady = r; });
+      const $ = id => document.getElementById(id);
+
+      function save(s) {
+        session = s;
+        try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch (e) {}
+      }
+      function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
+      function withExpiry(d) {
+        return { access_token: d.access_token, refresh_token: d.refresh_token, user_id: d.user && d.user.id,
+                 expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)) };
+      }
+      async function authCall(grant, body) {
+        const res = await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`, {
+          method: 'POST', headers: { 'apikey': KEY_, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) { const e = new Error('auth'); e.status = res.status; throw e; }
+        return withExpiry(data);
+      }
+      let refreshing = null;
+      async function refresh() {
+        if (!session || !session.refresh_token) throw new Error('no session');
+        if (!refreshing) refreshing = authCall('refresh_token', { refresh_token: session.refresh_token })
+          .then(s => { save(s); return s; }).finally(() => { refreshing = null; });
+        return refreshing;
+      }
+      async function token(force) {
+        if (!session) throw new Error('not signed in');
+        if (force || session.expires_at - 60 < Math.floor(Date.now() / 1000)) await refresh();
+        return session.access_token;
+      }
+      async function loadProfile() {
+        const res = await fetch(`${URL_}/rest/v1/nh_profiles?id=eq.${encodeURIComponent(session.user_id)}&select=username,full_name,role,is_active`, {
+          headers: { 'apikey': KEY_, 'Authorization': `Bearer ${await token()}` }
+        });
+        if (!res.ok) throw new Error('profile');
+        const rows = await res.json();
+        return rows && rows[0];
+      }
+      function showError(msg) { const el = $('nrLoginError'); el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
+      function showScreen(on) {
+        $('nrLoginScreen').style.display = on ? 'flex' : 'none';
+        document.documentElement.style.overflow = on ? 'hidden' : '';
+      }
+      function showUser() {
+        const chip = $('nrUserChip'), name = $('nrUserName');
+        if (chip && name && profile) {
+          name.textContent = (profile.full_name || profile.username) + (profile.role === 'admin' ? ' — إدارة' : profile.role === 'accounts' ? ' — حسابات' : ' — مبيعات');
+          chip.style.display = 'inline-flex';
+        }
+      }
+      async function finish() {
+        profile = await loadProfile();
+        if (!profile || profile.is_active === false || ALLOWED.indexOf(profile.role) < 0) {
+          const s = session; save(null); profile = null;
+          try { await fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { 'apikey': KEY_, 'Authorization': `Bearer ${s.access_token}` } }); } catch (e) {}
+          showScreen(true);
+          showError('الحساب ده مش مسموح له يدخل سيستم نور الدين. كلّم الإدارة.');
+          return false;
+        }
+        showScreen(false); showUser(); resolveReady(true);
+        return true;
+      }
+      async function start() {
+        const saved = load();
+        if (saved && saved.refresh_token) {
+          session = saved;
+          try { await token(); if (await finish()) return; } catch (e) { save(null); }
+        }
+        showScreen(true);
+        setTimeout(() => { const u = $('nrLoginUser'); if (u) u.focus(); }, 50);
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        $('nrLoginForm').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          showError('');
+          const u = ($('nrLoginUser').value || '').trim().toLowerCase();
+          const p = $('nrLoginPass').value || '';
+          if (!u || !p) return showError('اكتب اسم المستخدم وكلمة السر');
+          const email = u.includes('@') ? u : `${u}@nesthome.app`;
+          const btn = $('nrLoginBtn'); btn.disabled = true; btn.textContent = 'جاري الدخول...';
+          try {
+            save(await authCall('password', { email, password: p }));
+            $('nrLoginPass').value = '';
+            await finish();
+          } catch (e) {
+            save(null);
+            showError(e.status === 400 || e.status === 401 ? 'اسم المستخدم أو كلمة السر غلط' : 'مفيش اتصال بالسيرفر دلوقتي، جرّب تاني');
+          } finally { btn.disabled = false; btn.textContent = 'دخول'; }
+        });
+        const out = $('nrLogoutBtn');
+        if (out) out.addEventListener('click', async () => {
+          const s = session; save(null);
+          try { if (s) await fetch(`${URL_}/auth/v1/logout`, { method: 'POST', headers: { 'apikey': KEY_, 'Authorization': `Bearer ${s.access_token}` } }); } catch (e) {}
+          location.reload();
+        });
+        start();
+      });
+      return { ready, token, refresh, get profile() { return profile; } };
+    })();
+  </script>
+
 
   <!-- Top Navigation Header -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
@@ -57,6 +181,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <span id="nrUserChip" style="display:none" class="items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-800 text-slate-100 border border-slate-600"><span id="nrUserName"></span><button id="nrLogoutBtn" type="button" class="text-amber-300 hover:text-amber-200 font-bold">خروج</button></span>
         <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
           <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="dbStatusText">جاري الاتصال بـ Supabase...</span>
@@ -2094,13 +2219,16 @@ NOTIFY pgrst, 'reload schema';`;
 
     // ==================== SUPABASE REST API HELPERS ====================
     async function sbFetch(table, options = {}) {
+      await window.NourdinAuth.ready;
       const url = `${SUPABASE_URL}/rest/v1/${table}`;
-      const headers = {
+      const mk = async (force) => ({
         'apikey': SUPABASE_KEY,
         'Content-Type': 'application/json',
-        ...(options.headers || {})
-      };
-      const res = await fetch(url, { ...options, headers });
+        ...(options.headers || {}),
+        'Authorization': `Bearer ${await window.NourdinAuth.token(force)}`
+      });
+      let res = await fetch(url, { ...options, headers: await mk(false) });
+      if (res.status === 401) res = await fetch(url, { ...options, headers: await mk(true) });
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
         throw new Error(`HTTP ${res.status}: ${errText}`);
@@ -2551,9 +2679,10 @@ NOTIFY pgrst, 'reload schema';`;
     // Admin password is checked on the server (Supabase RPC); only a salted bcrypt hash is stored there.
     let adminPwMode = 'loading'; // loading | setup | login | offline
     async function adminRpc(fn, args) {
+      await window.NourdinAuth.ready;
       const res = await fetch(`${DEFAULT_SUPABASE_URL}/rest/v1/rpc/${fn}`, {
         method: 'POST',
-        headers: { 'apikey': DEFAULT_SUPABASE_KEY, 'Content-Type': 'application/json' },
+        headers: { 'apikey': DEFAULT_SUPABASE_KEY, 'Content-Type': 'application/json', 'Authorization': `Bearer ${await window.NourdinAuth.token()}` },
         body: JSON.stringify(args || {})
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
